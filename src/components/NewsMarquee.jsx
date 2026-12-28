@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 
 export default function NewsMarquee() {
   const newsItems = [
-    { title: 'All BITS Campuses Practical Examination Notice (10 Dec): Practicals Start on 14 & 15 December 2026 from 07:00 PM IST Onwards', date: '10 Dec, 2026', campus: 'All BITS Campuses', path: '/news' },
-    { title: 'Hyderabad Campus Update (03 Dec): First Sem (All Courses — B.E./B.Tech, M.Tech, M.Sc, B.Pharm, MBA) Exams Online; Third Sem Exams Offline (16–26 Dec 2026)', date: '03 Dec, 2026', campus: 'Hyderabad Campus', path: '/news' },
-    { title: 'Last 5-Year Combined & Important Question Papers (2021–2025) Published for All 4 Subjects (/question-papers)', date: '10 Dec, 2026', campus: 'All Campuses', path: '/question-papers' },
+    { title: 'PINNED FEE NOTICE (28 Dec): Last Date for Next Semester Fee Submission is 01 January 2027 — Next Semester Starts 02 January 2027', date: '28 Dec, 2026', campus: 'All BITS Campuses', path: '/news' },
+    { title: 'RESULT DECLARATION NOTICE (28 Dec): 1st & 3rd Semester (and All Completed Exams) Results will be Declared on 30 December 2026 at 11:00 AM IST — Check on Student Login', date: '28 Dec, 2026', campus: 'Student Login', path: '/studentlogin' },
+    { title: 'Next Semester Academic Session Commences 02 January 2027 Across All Campuses & WILP Programmes', date: '28 Dec, 2026', campus: 'All Campuses', path: '/news' },
     { title: 'Class Test Results (Out of 30) & Complicated Algebra Solutions Declared — Rohan Rank #1 (29/30) • Open Access at /class-tests', date: '04 Dec, 2026', campus: 'Hyderabad Campus', path: '/class-tests' },
     { title: 'All Lecture Notes (Handwritten Mode) & HD Video Archives Updated through 04 December 2026 (95 Sessions)', date: '04 Dec, 2026', campus: 'WILP AI/ML', path: '/studentdashboard' },
     { title: 'Faculty Recruitment: Professor of Practice (POP)', date: '15 July, 2026', campus: 'Pilani', path: '/news' },

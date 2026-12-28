@@ -518,7 +518,7 @@ export default function ExamPortal() {
           >
             <FaShieldAlt style={{ fontSize: '20px', color: '#b58b2a', flexShrink: 0 }} />
             <div style={{ fontSize: '13px', color: '#333333', lineHeight: '1.5' }}>
-              <strong>Strict Examination Window Policy:</strong> Practical Examination (2 Hours: <strong>07:00 PM – 09:00 PM IST</strong>) portal unlocks at <strong>06:45 PM IST</strong> and closes at <strong>09:00 PM IST</strong> (14 &amp; 15 Dec 2026); Comprehensive Theory Papers unlock during <strong>06:00 PM – 09:00 PM IST</strong>. Exam Portal dashboard button activates at <strong>05:45 PM IST</strong> on each exam day.
+              <strong>First Semester 2026–27 Examinations Concluded:</strong> All First Semester Practical &amp; Comprehensive Examinations have ended. Results for 1st &amp; 3rd Semester (and all completed courses) will be declared on <strong>30 December 2026 at 11:00 AM IST</strong> via the Student Login section. Next Semester begins <strong>02 January 2027</strong> (Fee Submission Last Date: <strong>01 January 2027</strong>).
             </div>
           </div>
 

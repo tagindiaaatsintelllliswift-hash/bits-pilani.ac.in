@@ -9,6 +9,8 @@ export const newsCampuses = [
 
 export const newsDepartments = [
   { value: '', label: 'All Departments' },
+  { value: 'All BITS Programmes & Campuses', label: 'All BITS Programmes & Campuses' },
+  { value: 'All 1st, 3rd & Completed Semesters', label: 'All 1st, 3rd & Completed Semesters' },
   { value: 'M.Tech Civil, Mechanical, CS & AI/ML', label: 'M.Tech (Civil, Mechanical, CS & AI/ML)' },
   { value: 'Artificial Intelligence & Machine Learning', label: 'Artificial Intelligence & Machine Learning' },
   { value: 'Computer Science', label: 'Computer Science & Information Systems' },
@@ -30,43 +32,43 @@ export const newsCategories = [
 
 export const bitsNewsItems = [
   {
-    id: 'all-bits-practicals-dec14-15-2026',
-    date: 'December 10, 2026',
+    id: 'next-sem-fee-submission-last-date-jan1-2027',
+    date: 'December 28, 2026',
     pinned: true,
     campus: 'All Campuses',
     department: 'All BITS Programmes & Campuses',
-    category: 'Examinations',
+    category: 'Students',
     image: '/news/bits-banner-main.png',
     title:
-      'All-Campus Practical Examination Notification: Practical Examinations Commence on 14 & 15 December 2026 (7:00 PM IST Onwards)',
+      'Pinned Fee Circular: Last Date for Next Semester Registration & Fee Submission is 01 January 2027 (Classes Start 02 Jan 2027)',
     excerpt:
-      'BITS Pilani announces across Pilani, K K Birla Goa, Hyderabad, Dubai, and WILP campuses that Semester 1 Practical Examinations for all degree programmes will start on 14 December 2026 and 15 December 2026 from 7:00 PM IST onwards.',
-    circularNo: 'BITS/UNIV/EXAM/PRAC/2026-27/204',
+      'With the First Semester 2026–27 examinations concluded, the next semester commences across all BITS Pilani campuses and WILP programmes from 02 January 2027. All students must complete their Semester Fee Submission strictly on or before 01 January 2027.',
+    circularNo: 'BITS/FIN/REG/2026-27/312',
     fullBody: [
-      'The Office of the Controller of Examinations, Birla Institute of Technology & Science (BITS), Pilani has issued an all-campus examination notification applicable across ALL BITS Pilani campuses (Pilani, K K Birla Goa, Hyderabad, Dubai, Mumbai Centres, and Work Integrated Learning Programmes).',
-      'All Practical Examinations, Laboratory Assessments, Project Demonstrations, and Viva-Voce evaluations for the 2026–27 Academic Session are scheduled to commence on Monday, 14 December 2026 and Tuesday, 15 December 2026, strictly from 07:00 PM IST onwards.',
-      'This notification applies uniformly to all undergraduate, postgraduate, integrated, and doctoral practical courses across B.E./B.Tech, M.E./M.Tech (including Civil, Mechanical, Computer Science, AI & Machine Learning), M.Sc., B.Pharm/M.Pharm, MBA, and allied programmes.',
-      'All students are advised to keep their verified University ID cards, lab records, simulation codebases, and webcam/audio setups ready at least 15 minutes before 07:00 PM IST on both 14 Dec and 15 Dec 2026. Theory Comprehensive Examinations continue as scheduled from 16 December to 26 December 2026.'
+      'The Office of Academic Registration & Student Accounts, Birla Institute of Technology & Science (BITS), Pilani has issued an urgent institute-wide notification applicable across Pilani, K K Birla Goa, Hyderabad, Dubai, and Work Integrated Learning Programmes (WILP) cohorts.',
+      'Following the successful conclusion of First Semester 2026–27 academic activities and end-semester assessments, the Next Semester will commence strictly from Saturday, 02 January 2027 across all undergraduate, postgraduate, and WILP degree programmes (including B.E./B.Tech, M.E./M.Tech Civil, Mechanical, Computer Science, AI & Machine Learning, M.Sc., B.Pharm/M.Pharm, and MBA).',
+      'The LAST DATE for Next Semester Registration & Fee Submission is Friday, 01 January 2027 (11:59 PM IST). All continuing students are required to complete their tuition and semester fee payment on or before 01 January 2027 to ensure uninterrupted course registration, ERP portal access, and live class attendance starting 02 January 2027.',
+      'Students are advised to download and preserve their digitally stamped Fee Challan / Official Receipt immediately after payment confirmation via the Student Portal.'
     ]
   },
   {
-    id: 'hyd-mtech-exam-notice-dec2026',
-    date: 'December 3, 2026',
-    pinned: true,
-    campus: 'Hyderabad',
-    department: 'All First & Third Semester Programmes',
+    id: 'sem-1-3-final-results-dec30-2026',
+    date: 'December 28, 2026',
+    pinned: false,
+    campus: 'All Campuses',
+    department: 'All 1st, 3rd & Completed Semesters',
     category: 'Examinations',
     image: '/news/hyd-campus-news.png',
     title:
-      'Hyderabad Campus Update: First Semester Comprehensive Exams (All Courses — B.E./B.Tech, M.E./M.Tech, M.Sc., B.Pharm, MBA & WILP) Online; Third Semester Exams Offline',
+      'Result Declaration Notice: 1st & 3rd Semester (and All Completed Examinations) Results to be Declared on 30 December 2026 at 11:00 AM IST',
     excerpt:
-      'BITS Pilani, Hyderabad Campus notifies that for ALL First Semester students across every university course (all B.E./B.Tech, M.E./M.Tech including Civil, Mechanical, Computer Science & AI/ML, M.Sc., B.Pharm, MBA & WILP programmes), both offline and online exams will be conducted in ONLINE mode (16–26 Dec 2026), while ALL Third Semester examinations across courses will be conducted OFFLINE.',
-    circularNo: 'BITS/HYD/ACAD/2026-27/118',
+      'Results for First Semester, Third Semester, and all other students whose examinations were conducted will be officially declared on 30 December 2026 at 11:00 AM IST. Candidates may check their scorecards and grades via the Student Login section.',
+    circularNo: 'BITS/COE/RESULTS/2026-27/311',
     fullBody: [
-      'BITS Pilani, Hyderabad Campus has issued an official examination notification covering ALL degree programmes and disciplines (B.E. / B.Tech, M.E. / M.Tech, Integrated M.Sc., B.Pharm / M.Pharm, MBA, Science, Humanities, and WILP courses) across First Semester and Third Semester cohorts for the December 2026 Comprehensive Examinations.',
-      'As notified on December 3, 2026 by the Academic & Examination Division, Hyderabad Campus: For ALL First Semester students enrolled in any programme — across all B.Tech/B.E. branches, M.Tech specialisations (Civil, Mechanical, Computer Science, Artificial Intelligence & Machine Learning, Embedded, VLSI, Chemical), M.Sc., Pharmacy, Management, and all other courses — both offline-registered and online-registered examinations will be conducted strictly in ONLINE mode.',
-      'Meanwhile, for ALL Third Semester students across all undergraduate, postgraduate, integrated, and professional courses (B.E./B.Tech, M.E./M.Tech, M.Sc., B.Pharm/M.Pharm, MBA, and allied programmes), Comprehensive Examinations will be conducted in OFFLINE physical mode at the designated examination halls on Hyderabad Campus.',
-      'All Comprehensive Final Examinations follow the confirmed datesheet from 16 December 2026 to 26 December 2026 (16 Dec, 19 Dec, 22 Dec, and 26 Dec 2026) during the 06:00 PM – 09:00 PM IST slot under standard university examination guidelines.'
+      'The Office of the Controller of Examinations, Birla Institute of Technology & Science (BITS), Pilani notifies all students that evaluation and grade moderation for the concluded December 2026 Comprehensive and Practical Examinations are in their final stage of compilation.',
+      'Official results for First Semester (1st Sem), Third Semester (3rd Sem), and all other cohorts/programmes whose examinations were held (across B.E./B.Tech, M.E./M.Tech Civil, Mechanical, Computer Science, AI & Machine Learning, M.Sc., B.Pharm/M.Pharm, MBA, and WILP) will be declared on Wednesday, 30 December 2026 at 11:00 AM IST.',
+      'Once published at 11:00 AM IST on 30 December 2026, all students may log in directly to the Student Login section (/studentlogin) on the portal using their institutional credentials to view their subject-wise marks, letter grades, SGPA/CGPA, cohort rank, and downloadable Official Grade Cards.',
+      'With First Semester 2026–27 now concluded, students are also reminded that the Next Semester begins on 02 January 2027, and semester fee submission closes on 01 January 2027.'
     ]
   },
   {

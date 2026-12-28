@@ -1,19 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  FaUser, 
-  FaBookOpen, 
-  FaCalendarAlt, 
-  FaClock, 
-  FaVideo, 
-  FaInfoCircle, 
-  FaChevronDown, 
-  FaChevronUp, 
-  FaTrophy, 
-  FaChartLine, 
-  FaClipboardList, 
-  FaLaptopCode, 
-  FaCheckCircle, 
+import {
+  FaUser,
+  FaBookOpen,
+  FaCalendarAlt,
+  FaClock,
+  FaVideo,
+  FaInfoCircle,
+  FaChevronDown,
+  FaChevronUp,
+  FaTrophy,
+  FaChartLine,
+  FaClipboardList,
+  FaCheckCircle,
   FaExclamationCircle,
   FaMedal,
   FaAward,
@@ -25,8 +24,7 @@ import {
   FaIdCard,
   FaUniversity,
   FaCalculator,
-  FaReceipt,
-  FaClipboardCheck
+  FaReceipt
 } from 'react-icons/fa';
 import NotesSection from '../components/NotesSection';
 import MstResultsSection from '../components/MstResultsSection';
@@ -34,10 +32,7 @@ import VideoLecturesSection from '../components/VideoLecturesSection';
 import HallTicketModal from '../components/HallTicketModal';
 import ExamFeeReceiptModal from '../components/ExamFeeReceiptModal';
 import ClassTestAndAlgebraSection from '../components/ClassTestAndAlgebraSection';
-import PyqPapersSection from '../components/PyqPapersSection';
-import ExamPrepMockTestSection from '../components/ExamPrepMockTestSection';
 import { mstScheduleData, advancedMlProjectData } from '../data/mstResultsData';
-import { isTodayAnExamDayIst, isTodayPracticalDayIst } from '../data/finalExamPapersData';
 import { dailyNotes } from '../data/notesData';
 import { videoStatistics } from '../data/videoLecturesData';
 
@@ -47,17 +42,8 @@ export default function StudentDashboard() {
   const [expandedSyllabus, setExpandedSyllabus] = useState(null);
   const [isHallTicketOpen, setIsHallTicketOpen] = useState(false);
   const [isFeeReceiptOpen, setIsFeeReceiptOpen] = useState(false);
-  const [hallTicketType, setHallTicketType] = useState('final');
+  const [hallTicketType] = useState('final');
   const [mstSubTab, setMstSubTab] = useState('mst2_result');
-  const [nowMs, setNowMs] = useState(() => Date.now());
-
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 15000);
-    return () => clearInterval(id);
-  }, []);
-
-  const showExamPortalCta = isTodayAnExamDayIst(nowMs);
-  const isPracticalDay = isTodayPracticalDayIst(nowMs);
 
   // 1. Session Auth Validation
   useEffect(() => {
@@ -143,27 +129,24 @@ export default function StudentDashboard() {
           </div>
         </div>
 
-        {/* Comprehensive Final Exam Datesheet & Academic Highlights Alert */}
-        <div className="dash_announcement_alert" style={{ backgroundColor: '#ffffff', border: '1px solid #e5e5e7', borderLeft: '5px solid #e31e24', color: '#13162f', padding: '20px 28px', borderRadius: '6px', boxShadow: 'var(--shadow-sm)', marginBottom: '26px', display: 'flex', alignItems: 'flex-start', gap: '15px' }}>
+        {/* Semester 1 Concluded, Result Declaration (30 Dec 11 AM) & Next Semester (02 Jan) Alert */}
+        <div className="dash_announcement_alert" style={{ backgroundColor: '#ffffff', border: '1px solid #e5e5e7', borderLeft: '5px solid #211d70', color: '#13162f', padding: '20px 28px', borderRadius: '6px', boxShadow: 'var(--shadow-sm)', marginBottom: '26px', display: 'flex', alignItems: 'flex-start', gap: '15px' }}>
           <FaCalendarAlt style={{ fontSize: '26px', marginTop: '2px', color: '#211d70', flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
               <h4 style={{ fontSize: '16.5px', fontWeight: '700', color: '#211d70', margin: 0 }}>
-                First Semester Comprehensive Final Examination Datesheet (16 Dec – 26 Dec 2026) Declared
+                Semester 1 Concluded • Final Results on 30 Dec (11:00 AM IST) &amp; Next Semester Starts 02 Jan 2027
               </h4>
               <span style={{ backgroundColor: '#fcb900', color: '#13162f', fontSize: '11px', fontWeight: '800', padding: '3px 10px', borderRadius: '4px', textTransform: 'uppercase' }}>
-                4 Papers • 2 to 3-Day Gaps • Christmas Holiday (25 Dec)
+                Fee Last Date: 01 Jan 2027 • Next Sem: 02 Jan 2027
               </span>
             </div>
             <p style={{ fontSize: '13.5px', lineHeight: '1.5', color: '#333333', margin: '0 0 14px' }}>
-              The official datesheet for the First Semester Comprehensive Final Examinations is published: <strong>16 Dec 2026 (Wed) to 26 Dec 2026 (Sat)</strong> daily from <strong>06:00 PM to 09:00 PM IST (3.0 Hours)</strong>. All exams are structured with generous 2-to-3 day revision gaps and 25 Dec Christmas Gazetted Holiday. Rohan Kumar Chaudhry enters the final assessment holding <strong>Cohort Rank #1 (158/160 MST • 99/100 Practical Project)</strong>.
+              First Semester 2026–27 examinations have officially concluded. Results for <strong>1st Semester, 3rd Semester, and all completed courses</strong> will be declared on <strong>30 December 2026 at 11:00 AM IST</strong> right here in the Student Login section. Last date for Next Semester Fee Submission is <strong>01 January 2027</strong>, and Next Semester classes commence on <strong>02 January 2027</strong>.
             </p>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <button
-                onClick={() => {
-                  setMstSubTab('final_datesheet');
-                  setActiveTab('mst');
-                }}
+                onClick={() => navigate('/news')}
                 style={{
                   backgroundColor: '#211d70',
                   color: '#ffffff',
@@ -178,28 +161,7 @@ export default function StudentDashboard() {
                   gap: '6px'
                 }}
               >
-                <FaCalendarAlt /> View Final Exam Datesheet (16–26 Dec) →
-              </button>
-              <button
-                onClick={() => {
-                  setHallTicketType('final');
-                  setIsHallTicketOpen(true);
-                }}
-                style={{
-                  backgroundColor: '#ffffff',
-                  color: '#211d70',
-                  border: '1px solid #211d70',
-                  padding: '8px 16px',
-                  borderRadius: '4px',
-                  fontWeight: '700',
-                  fontSize: '12.5px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <FaIdCard /> Download Final Admit Card (PDF)
+                <FaCalendarAlt /> Official Fee &amp; Result Notices (28 Dec) →
               </button>
               <button
                 onClick={() => setIsFeeReceiptOpen(true)}
@@ -218,65 +180,6 @@ export default function StudentDashboard() {
                 }}
               >
                 <FaReceipt style={{ color: '#e31e24' }} /> Exam Fee Receipt (₹3,500 Paid • PDF)
-              </button>
-              {showExamPortalCta && (
-                <button
-                  onClick={() => navigate(isPracticalDay ? '/exam-portal?mode=practical' : '/exam-portal')}
-                  style={{
-                    backgroundColor: '#e31e24',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '8px 16px',
-                    borderRadius: '4px',
-                    fontWeight: '700',
-                    fontSize: '12.5px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}
-                >
-                  <FaLaptopCode />{' '}
-                  {isPracticalDay
-                    ? 'Launch Practical Exam Portal (6:45 PM IST) →'
-                    : "Launch Today's Online Exam (70M) →"}
-                </button>
-              )}
-              <button
-                onClick={() => setActiveTab('pyqs')}
-                style={{
-                  backgroundColor: '#ffffff',
-                  color: '#211d70',
-                  border: '1px solid #d8dbe4',
-                  padding: '8px 16px',
-                  borderRadius: '4px',
-                  fontWeight: '700',
-                  fontSize: '12.5px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                5-Year PYQ Papers (70M)
-              </button>
-              <button
-                onClick={() => setActiveTab('examprep')}
-                style={{
-                  backgroundColor: '#fcb900',
-                  color: '#13162f',
-                  border: 'none',
-                  padding: '8px 16px',
-                  borderRadius: '4px',
-                  fontWeight: '800',
-                  fontSize: '12.5px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <FaClipboardCheck /> Practical &amp; Final Exam Mock Tests (5/Subject) →
               </button>
               <button
                 onClick={() => {
@@ -298,6 +201,24 @@ export default function StudentDashboard() {
                 }}
               >
                 <FaTrophy style={{ color: '#b58b2a' }} /> View MST Results (Rank #1)
+              </button>
+              <button
+                onClick={() => setActiveTab('classtests')}
+                style={{
+                  backgroundColor: '#ffffff',
+                  color: '#211d70',
+                  border: '1px solid #d8dbe4',
+                  padding: '8px 14px',
+                  borderRadius: '4px',
+                  fontWeight: '700',
+                  fontSize: '12.5px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px'
+                }}
+              >
+                <FaCalculator style={{ color: '#211d70' }} /> Class Tests (/30) &amp; Algebra Solutions
               </button>
             </div>
           </div>
@@ -321,8 +242,6 @@ export default function StudentDashboard() {
             { id: 'classtests', icon: <FaCalculator />, label: 'Class Tests (/30) & Algebra Solutions', badge: '29/30 • Rank 1' },
             { id: 'videos', icon: <FaVideo />, label: 'Topic Video Lectures', badge: `${videoStatistics.totalLectures} Classes` },
             { id: 'notes', icon: <FaBookOpen />, label: 'Handwritten Notes (17 Aug – 04 Dec)', badge: `${dailyNotes.length} Sessions` },
-            { id: 'examprep', icon: <FaClipboardCheck />, label: 'Practical & Exam Mock Tests', badge: '5 Mocks/Subj • 220 MCQs' },
-            { id: 'pyqs', icon: <FaClipboardList />, label: 'Last 5-Year PYQ Papers (70M)', badge: '2021–2025' },
             { id: 'overview', icon: <FaChartLine />, label: 'Academic Overview & Timetable', badge: null }
           ].map((tab) => {
             const isActive = activeTab === tab.id;
@@ -378,10 +297,6 @@ export default function StudentDashboard() {
           <VideoLecturesSection onOpenNotes={(noteId) => setActiveTab('notes')} />
         ) : activeTab === 'notes' ? (
           <NotesSection onOpenVideoLectures={() => setActiveTab('videos')} />
-        ) : activeTab === 'examprep' ? (
-          <ExamPrepMockTestSection />
-        ) : activeTab === 'pyqs' ? (
-          <PyqPapersSection compactHeader />
         ) : (
           /* Main Grid: Left = Schedule & Syllabus, Right = Profile details */
           <div style={{ display: 'grid', gridTemplateColumns: '3fr 1.3fr', gap: '30px' }} className="dashboard_grid">

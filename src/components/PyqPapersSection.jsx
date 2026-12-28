@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
   FaFileAlt,
   FaFire,
@@ -7,7 +6,6 @@ import {
   FaCheckCircle,
   FaSearch,
   FaTimes,
-  FaLaptopCode,
   FaLightbulb,
   FaEye,
   FaEyeSlash,
@@ -147,22 +145,6 @@ export default function PyqPapersSection({ compactHeader = false }) {
           >
             <FaPrint /> Print / PDF Paper ({paper.code})
           </button>
-          <Link
-            to="/exam-portal"
-            style={{
-              backgroundColor: '#ed1c24',
-              color: '#ffffff',
-              padding: '9px 16px',
-              borderRadius: '5px',
-              fontWeight: '800',
-              fontSize: '12.5px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <FaLaptopCode /> Exam Portal (Exam Day) →
-          </Link>
         </div>
       </div>
 
