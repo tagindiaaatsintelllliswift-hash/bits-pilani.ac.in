@@ -13,7 +13,9 @@ import {
   FaLayerGroup,
   FaReceipt,
   FaDownload,
-  FaUniversity
+  FaUniversity,
+  FaIdCard,
+  FaEnvelope
 } from 'react-icons/fa';
 import MstResultsSection from '../components/MstResultsSection';
 import SecondSemesterSection from '../components/SecondSemesterSection';
@@ -129,25 +131,73 @@ export default function StudentDashboard() {
             borderTop: '4px solid #211d70',
             borderLeft: '5px solid #fcb900',
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '15px'
+            flexDirection: 'column',
+            gap: '16px'
           }}
         >
-          <div>
-            <span style={{ fontSize: '12px', fontWeight: '700', color: '#211d70', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-              Second Semester 2026–27 • First Semester SGPA 10.00 (AC)
-            </span>
-            <h1 className="dash_welcome_title" style={{ fontSize: '25px', color: '#13162f', fontWeight: '700', margin: '4px 0' }}>
-              {studentName}
-            </h1>
-            <p style={{ fontSize: '14px', color: '#626262', margin: 0 }}>
-              {semester2Meta.programName} ({semester2Meta.programCode}) • <strong style={{ color: '#13162f' }}>{semester2Meta.campusHub}</strong>
-            </p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px' }}>
+            <div>
+              <span style={{ fontSize: '12px', fontWeight: '700', color: '#211d70', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+                Second Semester 2026–27 • First Semester SGPA 10.00 (AC)
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: '4px 0 6px' }}>
+                <h1 className="dash_welcome_title" style={{ fontSize: '25px', color: '#13162f', fontWeight: '700', margin: 0 }}>
+                  {studentName}
+                </h1>
+                <span style={{ backgroundColor: '#211d70', color: '#fcb900', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <FaIdCard /> ID No.: {studentRoll}
+                </span>
+              </div>
+              <p style={{ fontSize: '14px', color: '#626262', margin: 0 }}>
+                {semester2Meta.programName} ({semester2Meta.programCode}) • <strong style={{ color: '#13162f' }}>{semester2Meta.campusHub}</strong>
+              </p>
+            </div>
+            <div style={{ backgroundColor: '#f4f6fb', border: '1px solid #d8dbe4', borderLeft: '4px solid #fcb900', color: '#211d70', padding: '10px 16px', borderRadius: '4px', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', fontWeight: '600' }}>
+              <FaInfoCircle style={{ color: '#211d70', flexShrink: 0 }} /> Partner Scheme: {corporatePartner}
+            </div>
           </div>
-          <div style={{ backgroundColor: '#f4f6fb', border: '1px solid #d8dbe4', borderLeft: '4px solid #fcb900', color: '#211d70', padding: '10px 18px', borderRadius: '4px', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', fontWeight: '600' }}>
-            <FaInfoCircle style={{ color: '#211d70' }} /> Partner Scheme: {corporatePartner}
+
+          {/* Student Identity & Academic Quick Details Strip */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))',
+              gap: '12px',
+              backgroundColor: '#f7f7f7',
+              border: '1px solid #e5e5e7',
+              borderRadius: '6px',
+              padding: '12px 16px',
+              fontSize: '12.5px'
+            }}
+          >
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#626262', fontWeight: '700', textTransform: 'uppercase' }}>
+                BITS Student ID / Roll No.
+              </span>
+              <strong style={{ color: '#211d70', fontSize: '13.5px' }}>{studentRoll}</strong>
+            </div>
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#626262', fontWeight: '700', textTransform: 'uppercase' }}>
+                WILP Email ID
+              </span>
+              <strong style={{ color: '#13162f', fontSize: '12.5px', display: 'inline-flex', alignItems: 'center', gap: '5px', wordBreak: 'break-all' }}>
+                <FaEnvelope style={{ color: '#211d70', flexShrink: 0 }} /> {studentEmail}
+              </strong>
+            </div>
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#626262', fontWeight: '700', textTransform: 'uppercase' }}>
+                Department &amp; Batch
+              </span>
+              <strong style={{ color: '#13162f' }}>CSIS • WILP (Batch 2026–28)</strong>
+            </div>
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#626262', fontWeight: '700', textTransform: 'uppercase' }}>
+                Advisor &amp; Active Load
+              </span>
+              <strong style={{ color: '#13162f' }}>
+                {semester2Meta.programCoordinator.name} • {registeredSem2Courses.length} Courses ({registeredSem2Units} Units)
+              </strong>
+            </div>
           </div>
         </div>
 
