@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   FaCheckCircle,
   FaPrint,
@@ -11,7 +11,9 @@ import {
   FaTrophy,
   FaSearch,
   FaFilter,
-  FaUsers
+  FaUsers,
+  FaLock,
+  FaClock
 } from 'react-icons/fa';
 import {
   rohanSem1FinalScorecard,
@@ -22,8 +24,14 @@ import {
 } from '../data/semester2CurriculumData';
 import OfficialGradeCardModal from './OfficialGradeCardModal';
 import { bitsOfficialStampBase64 } from '../data/bitsStampBase64';
+import {
+  isSem1ResultPublished,
+  getRemainingToResultMs,
+  formatIstClock,
+  formatCountdownHms
+} from '../utils/resultReleaseGate';
 
-export default function MstResultsSection({ initialSubTab = 'grade_statement' }) {
+export default function MstResultsSection({ initialSubTab = 'grade_statement', nowMs: externalNowMs }) {
   const [activeSubTab, setActiveSubTab] = useState(
     initialSubTab === 'class_ranking' ? 'class_ranking' : 'grade_statement'
   ); // 'grade_statement' | 'class_ranking'
@@ -33,6 +41,17 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement' })
   const [filterGrade, setFilterGrade] = useState('ALL');
   const [sortBy, setSortBy] = useState('rank'); // 'rank' | 'total' | 'name'
   const [sortOrder, setSortOrder] = useState('asc'); // 'asc' | 'desc'
+  const [localNowMs, setLocalNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (typeof externalNowMs === 'number') return undefined;
+    const id = setInterval(() => setLocalNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [externalNowMs]);
+
+  const effectiveNowMs = typeof externalNowMs === 'number' ? externalNowMs : localNowMs;
+  const resultPublished = isSem1ResultPublished(effectiveNowMs);
+  const remainingMs = getRemainingToResultMs(effectiveNowMs);
 
   const scorecard = rohanSem1FinalScorecard;
 
@@ -80,6 +99,131 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement' })
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
   };
+
+  if (!resultPublished) {
+    const studentName = localStorage.getItem('studentName') || scorecard.studentName;
+    const studentRoll = localStorage.getItem('studentRoll') || scorecard.rollNumber;
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', fontFamily: "'Poppins', Arial, sans-serif" }}>
+        <div
+          style={{
+            background: 'linear-gradient(135deg, #13162f 0%, #211d70 72%, #2b268f 100%)',
+            borderBottom: '4px solid #fcb900',
+            borderRadius: '6px',
+            padding: '28px 30px',
+            color: '#ffffff',
+            boxShadow: 'var(--shadow-sm)'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+            <div>
+              <span
+                style={{
+                  backgroundColor: '#fcb900',
+                  color: '#13162f',
+                  padding: '4px 12px',
+                  borderRadius: '4px',
+                  fontSize: '11px',
+                  fontWeight: '700',
+                  textTransform: 'uppercase',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  marginBottom: '10px'
+                }}
+              >
+                <FaLock /> Controller of Examinations Result Embargo
+              </span>
+              <h1 style={{ fontSize: '23px', fontWeight: '700', margin: '4px 0 6px', color: '#ffffff' }}>
+                First Semester Official Result &amp; Whole Class Ranking
+              </h1>
+              <p style={{ fontSize: '13.5px', color: '#d8dbe4', margin: 0, maxWidth: '760px', lineHeight: '1.55' }}>
+                Birla Institute of Technology &amp; Science, Pilani • Work Integrated Learning Programmes (WILP)
+                <br />
+                Scheduled Publication: <strong style={{ color: '#fcb900' }}>30 December 2026 at 11:00:00 AM IST</strong>
+              </p>
+            </div>
+
+            <div
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.1)',
+                border: '1px solid rgba(252,185,0,0.55)',
+                borderRadius: '6px',
+                padding: '14px 20px',
+                textAlign: 'center',
+                minWidth: '240px'
+              }}
+            >
+              <div style={{ fontSize: '10.5px', color: '#fcb900', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Result Unlocks In (IST)
+              </div>
+              <div style={{ fontSize: '24px', fontWeight: '800', color: '#ffffff', marginTop: '4px', fontVariantNumeric: 'tabular-nums' }}>
+                {formatCountdownHms(remainingMs)}
+              </div>
+              <div style={{ fontSize: '11px', color: '#d8dbe4', marginTop: '4px', fontVariantNumeric: 'tabular-nums' }}>
+                <FaClock style={{ marginRight: '5px', verticalAlign: '-1px' }} />
+                {formatIstClock(effectiveNowMs)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            border: '1px solid #e5e5e7',
+            borderTop: '4px solid #211d70',
+            borderRadius: '6px',
+            padding: '28px',
+            boxShadow: 'var(--shadow-sm)'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px', flexWrap: 'wrap' }}>
+            <FaUniversity style={{ color: '#211d70', fontSize: '22px' }} />
+            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#13162f' }}>
+              Result Declaration Sealed Until 11:00 AM IST Today
+            </h2>
+          </div>
+          <p style={{ fontSize: '13.5px', color: '#333333', lineHeight: '1.65', margin: '0 0 18px' }}>
+            Dear <strong>{studentName}</strong> (ID No.: <strong style={{ color: '#211d70' }}>{studentRoll}</strong>), as notified under Circular{' '}
+            <strong>BITS/COE/RESULTS/2026-27/311</strong>, First Semester 2026–27 End Semester Grade Statements, SGPA/CGPA calculations, Official PDF Grade Cards, and the 45-Student Whole Class Merit Ranking are sealed by the Division of Evaluation &amp; Examinations and will appear here automatically at{' '}
+            <strong style={{ color: '#211d70' }}>11:00:00 AM IST (30 December 2026)</strong>.
+          </p>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+              gap: '12px',
+              backgroundColor: '#f7f7f7',
+              border: '1px solid #e5e5e7',
+              borderRadius: '6px',
+              padding: '16px',
+              fontSize: '12.5px'
+            }}
+          >
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#626262', fontWeight: '700', textTransform: 'uppercase' }}>Candidate</span>
+              <strong style={{ color: '#13162f' }}>{studentName} ({studentRoll})</strong>
+            </div>
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#626262', fontWeight: '700', textTransform: 'uppercase' }}>Programme</span>
+              <strong style={{ color: '#13162f' }}>M.Tech. AI &amp; ML (AIMLCZG)</strong>
+            </div>
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#626262', fontWeight: '700', textTransform: 'uppercase' }}>Scheduled Unlock</span>
+              <strong style={{ color: '#211d70' }}>30 Dec 2026 • 11:00:00 AM IST</strong>
+            </div>
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#626262', fontWeight: '700', textTransform: 'uppercase' }}>Status</span>
+              <strong style={{ color: '#ed1c24' }}>Sealed • Auto-Publishes at 11 AM IST</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '22px', fontFamily: "'Poppins', Arial, sans-serif" }}>
@@ -762,6 +906,7 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement' })
       <OfficialGradeCardModal
         isOpen={isGradeCardModalOpen}
         onClose={() => setIsGradeCardModalOpen(false)}
+        nowMs={effectiveNowMs}
       />
     </div>
   );

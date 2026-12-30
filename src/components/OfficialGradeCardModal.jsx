@@ -17,13 +17,14 @@ import {
 } from '../data/semester2CurriculumData';
 import { bitsLogoBase64 } from '../data/bitsLogoBase64';
 import { bitsOfficialStampBase64 } from '../data/bitsStampBase64';
+import { isSem1ResultPublished } from '../utils/resultReleaseGate';
 
-export default function OfficialGradeCardModal({ isOpen, onClose }) {
+export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const gradeCardRef = useRef(null);
 
-  if (!isOpen) return null;
+  if (!isOpen || !isSem1ResultPublished(nowMs ?? Date.now())) return null;
 
   const scorecard = rohanSem1FinalScorecard;
   const documentTitle = 'END SEMESTER GRADE STATEMENT — FIRST SEMESTER 2026–27';

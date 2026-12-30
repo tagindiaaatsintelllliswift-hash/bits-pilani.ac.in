@@ -37,6 +37,11 @@ import {
   getLocalSyncTimestamp,
   saveLocalElectiveState
 } from '../utils/sem2Sync';
+import {
+  isSem1ResultPublished,
+  getRemainingToResultMs,
+  formatCountdownHms
+} from '../utils/resultReleaseGate';
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
@@ -46,8 +51,21 @@ export default function StudentDashboard() {
   const [isFeeReceiptOpen, setIsFeeReceiptOpen] = useState(false);
   const [selectedElectiveCodes, setSelectedElectiveCodes] = useState(() => loadSelectedElectiveCodes());
   const [syncStatus, setSyncStatus] = useState('synced'); // 'syncing' | 'synced' | 'offline'
+  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const studentRoll = localStorage.getItem('studentRoll') || '2026ML005831';
+  const effectiveNowMs = nowMs + serverOffsetMs;
+  const resultPublished = isSem1ResultPublished(effectiveNowMs);
+  const remainingToResultMs = getRemainingToResultMs(effectiveNowMs);
+
+  // Live 1-second IST timer so result unlocks automatically at 11:00:00 AM IST
+  useEffect(() => {
+    const id = setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
 
   // 1. Session Auth Validation + Cross-Device Cloud Sync (Laptop <-> Mobile)
   useEffect(() => {
@@ -66,8 +84,11 @@ export default function StudentDashboard() {
       try {
         const remote = await fetchSyncedElectives(studentRoll);
         if (cancelled || !remote) return;
+        if (typeof remote.serverNowMs === 'number' && Number.isFinite(remote.serverNowMs)) {
+          setServerOffsetMs(remote.serverNowMs - Date.now());
+        }
         const localTs = getLocalSyncTimestamp();
-        if (remote.updatedAt > localTs) {
+        if (Array.isArray(remote.electives) && remote.updatedAt > localTs) {
           saveLocalElectiveState(remote.electives, remote.updatedAt);
           setSelectedElectiveCodes(remote.electives);
         }
@@ -138,7 +159,9 @@ export default function StudentDashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px' }}>
             <div>
               <span style={{ fontSize: '12px', fontWeight: '700', color: '#211d70', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-                Second Semester 2026–27 • First Semester SGPA 10.00 (AC)
+                {resultPublished
+                  ? 'Second Semester 2026–27 • First Semester SGPA 10.00 (AC)'
+                  : 'Second Semester 2026–27 • Sem 1 Result Releases Today at 11:00 AM IST'}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: '4px 0 6px' }}>
                 <h1 className="dash_welcome_title" style={{ fontSize: '25px', color: '#13162f', fontWeight: '700', margin: 0 }}>
@@ -222,35 +245,50 @@ export default function StudentDashboard() {
           <div style={{ flex: 1 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
               <h4 style={{ fontSize: '16.5px', fontWeight: '700', color: '#211d70', margin: 0 }}>
-                First Semester Grade Sheet Published (396.0 / 400 • SGPA 10.00) &amp; Second Semester Commences 02 Jan 2027
+                {resultPublished
+                  ? 'First Semester Grade Sheet Published (396.0 / 400 • SGPA 10.00) & Second Semester Commences 02 Jan 2027'
+                  : 'First Semester Result Releases Today at 11:00 AM IST (30 Dec 2026) & Second Semester Commences 02 Jan 2027'}
               </h4>
               <span style={{ backgroundColor: '#fcb900', color: '#13162f', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '4px', textTransform: 'uppercase' }}>
-                Fee Last Date: 01 Jan 2027 • Sem 2 Starts: 02 Jan 2027
+                {resultPublished
+                  ? 'Fee Last Date: 01 Jan 2027 • Sem 2 Starts: 02 Jan 2027'
+                  : `Result Unlocks at 11:00 AM IST (${formatCountdownHms(remainingToResultMs)}) • Fee Last Date: 01 Jan`}
               </span>
             </div>
             <p style={{ fontSize: '13.5px', lineHeight: '1.55', color: '#333333', margin: '0 0 14px' }}>
-              {rohanSem1FinalScorecard.studentName} ({rohanSem1FinalScorecard.rollNumber}) cleared all 4 First Semester courses (17 Credit Units) with{' '}
-              <strong>396.0 / 400.0 (99.00% • SGPA 10.00 • CGPA 10.00)</strong>. Customize your Second Semester demanding electives below (LLMs for Generative AI, Agentic AI, MLOps, NLP, Computer Vision &amp; more) ahead of <strong>02 January 2027</strong>.
+              {resultPublished ? (
+                <>
+                  {rohanSem1FinalScorecard.studentName} ({rohanSem1FinalScorecard.rollNumber}) cleared all 4 First Semester courses (17 Credit Units) with{' '}
+                  <strong>396.0 / 400.0 (99.00% • SGPA 10.00 • CGPA 10.00)</strong>. Customize your Second Semester demanding electives below (LLMs for Generative AI, Agentic AI, MLOps, NLP, Computer Vision &amp; more) ahead of <strong>02 January 2027</strong>.
+                </>
+              ) : (
+                <>
+                  {studentName} ({studentRoll}) — Your First Semester End-Semester Grade Statement and Whole Class Merit Ranking will publish automatically at{' '}
+                  <strong>11:00:00 AM IST on 30 December 2026</strong>. Meanwhile, review and customize your Second Semester demanding electives below ahead of <strong>02 January 2027</strong>.
+                </>
+              )}
             </p>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <button
-                onClick={() => setIsGradeSheetOpen(true)}
-                style={{
-                  backgroundColor: '#ed1c24',
-                  color: '#ffffff',
-                  border: 'none',
-                  padding: '8px 16px',
-                  borderRadius: '4px',
-                  fontWeight: '700',
-                  fontSize: '12.5px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <FaDownload /> Download Sem 1 Grade Sheet (PDF)
-              </button>
+              {resultPublished && (
+                <button
+                  onClick={() => setIsGradeSheetOpen(true)}
+                  style={{
+                    backgroundColor: '#ed1c24',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '8px 16px',
+                    borderRadius: '4px',
+                    fontWeight: '700',
+                    fontSize: '12.5px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <FaDownload /> Download Sem 1 Grade Sheet (PDF)
+                </button>
+              )}
               <button
                 onClick={() => {
                   setActiveTab('results');
@@ -269,7 +307,10 @@ export default function StudentDashboard() {
                   gap: '6px'
                 }}
               >
-                <FaGraduationCap style={{ color: '#fcb900' }} /> Sem 1 Grade Statement &amp; Class Ranking →
+                <FaGraduationCap style={{ color: '#fcb900' }} />{' '}
+                {resultPublished
+                  ? 'Sem 1 Grade Statement & Class Ranking →'
+                  : 'Result Declaration Countdown (11:00 AM IST) →'}
               </button>
               <button
                 onClick={() => {
@@ -338,7 +379,7 @@ export default function StudentDashboard() {
               id: 'results',
               icon: <FaTrophy />,
               label: 'First Semester Result & Class Ranking',
-              badge: '396/400 • Rank #1 of 45'
+              badge: resultPublished ? '396/400 • Rank #1 of 45' : 'Releases 11:00 AM IST'
             },
             {
               id: 'overview',
@@ -398,9 +439,10 @@ export default function StudentDashboard() {
             selectedElectiveCodes={selectedElectiveCodes}
             onChangeElectives={handleChangeElectives}
             syncStatus={syncStatus}
+            resultPublished={resultPublished}
           />
         ) : activeTab === 'results' ? (
-          <MstResultsSection />
+          <MstResultsSection nowMs={effectiveNowMs} />
         ) : (
           /* Overview Tab: Dynamic Second Semester Timetable, Mentors & Profile */
           <div style={{ display: 'grid', gridTemplateColumns: '3fr 1.3fr', gap: '28px' }} className="dashboard_grid">
@@ -505,7 +547,7 @@ export default function StudentDashboard() {
                     <div key={r.semester} style={{ border: i === 1 ? '2px solid #211d70' : '1px solid #e5e5e7', borderRadius: '6px', padding: '14px', backgroundColor: i === 1 ? '#f4f6fb' : '#ffffff' }}>
                       <strong style={{ fontSize: '13px', color: '#211d70', display: 'block' }}>{r.semester}</strong>
                       <div style={{ fontSize: '11px', fontWeight: '600', color: '#626262', margin: '4px 0 8px' }}>
-                        {r.status}
+                        {i === 0 && resultPublished && r.publishedStatus ? r.publishedStatus : r.status}
                       </div>
                       <div style={{ fontSize: '12px', fontWeight: '700', color: '#13162f' }}>{i === 1 ? registeredSem2Units : r.units} Credit Units</div>
                     </div>
@@ -554,39 +596,80 @@ export default function StudentDashboard() {
                   </div>
 
                   <div style={{ backgroundColor: '#f4f6fb', border: '1px solid #d8dbe4', borderLeft: '4px solid #fcb900', borderRadius: '4px', padding: '14px' }}>
-                    <span style={{ color: '#211d70', display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase' }}>Sem 1 Transcript Summary</span>
-                    <strong style={{ color: '#13162f', fontSize: '14.5px', display: 'block', marginTop: '2px' }}>
-                      SGPA 10.00 • CGPA 10.00
-                    </strong>
-                    <span style={{ color: '#211d70', display: 'block', fontSize: '12px', marginTop: '4px', fontWeight: '700' }}>
-                      396.0 / 400.0 (99.00% • Grade A)
+                    <span style={{ color: '#211d70', display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase' }}>
+                      {resultPublished ? 'Sem 1 Transcript Summary' : 'Sem 1 Result Status'}
                     </span>
-                    <span style={{ color: '#626262', display: 'block', fontSize: '11px', marginTop: '2px' }}>
-                      Declared 30 Dec 2026 • 17.0 Units Cleared
-                    </span>
+                    {resultPublished ? (
+                      <>
+                        <strong style={{ color: '#13162f', fontSize: '14.5px', display: 'block', marginTop: '2px' }}>
+                          SGPA 10.00 • CGPA 10.00
+                        </strong>
+                        <span style={{ color: '#211d70', display: 'block', fontSize: '12px', marginTop: '4px', fontWeight: '700' }}>
+                          396.0 / 400.0 (99.00% • Grade A)
+                        </span>
+                        <span style={{ color: '#626262', display: 'block', fontSize: '11px', marginTop: '2px' }}>
+                          Declared 30 Dec 2026 • 17.0 Units Cleared
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <strong style={{ color: '#13162f', fontSize: '14.5px', display: 'block', marginTop: '2px' }}>
+                          Releases Today at 11:00 AM IST
+                        </strong>
+                        <span style={{ color: '#211d70', display: 'block', fontSize: '12px', marginTop: '4px', fontWeight: '700' }}>
+                          Countdown: {formatCountdownHms(remainingToResultMs)}
+                        </span>
+                        <span style={{ color: '#626262', display: 'block', fontSize: '11px', marginTop: '2px' }}>
+                          Sealed by Controller of Examinations
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' }}>
-                    <button
-                      onClick={() => setIsGradeSheetOpen(true)}
-                      style={{
-                        width: '100%',
-                        padding: '10px',
-                        backgroundColor: '#ed1c24',
-                        color: '#ffffff',
-                        border: 'none',
-                        borderRadius: '4px',
-                        fontWeight: '700',
-                        fontSize: '12.5px',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px'
-                      }}
-                    >
-                      <FaDownload /> Download Sem 1 Grade Sheet (PDF)
-                    </button>
+                    {resultPublished ? (
+                      <button
+                        onClick={() => setIsGradeSheetOpen(true)}
+                        style={{
+                          width: '100%',
+                          padding: '10px',
+                          backgroundColor: '#ed1c24',
+                          color: '#ffffff',
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontWeight: '700',
+                          fontSize: '12.5px',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px'
+                        }}
+                      >
+                        <FaDownload /> Download Sem 1 Grade Sheet (PDF)
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => setActiveTab('results')}
+                        style={{
+                          width: '100%',
+                          padding: '10px',
+                          backgroundColor: '#211d70',
+                          color: '#ffffff',
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontWeight: '700',
+                          fontSize: '12.5px',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px'
+                        }}
+                      >
+                        <FaClock style={{ color: '#fcb900' }} /> Result Countdown (11:00 AM IST)
+                      </button>
+                    )}
 
                     <button
                       onClick={() => {
@@ -667,9 +750,9 @@ export default function StudentDashboard() {
 
       {/* Official BITS Pilani Grade Sheet PDF Modal */}
       <OfficialGradeCardModal
-        isOpen={isGradeSheetOpen}
+        isOpen={isGradeSheetOpen && resultPublished}
         onClose={() => setIsGradeSheetOpen(false)}
-        initialResultType="sem1_final"
+        nowMs={effectiveNowMs}
       />
 
       {/* Official BITS Pilani Fee Receipt Modal */}

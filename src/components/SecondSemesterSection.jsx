@@ -31,7 +31,8 @@ export default function SecondSemesterSection({
   initialView = 'courses',
   selectedElectiveCodes,
   onChangeElectives,
-  syncStatus = 'synced'
+  syncStatus = 'synced',
+  resultPublished = false
 }) {
   const [viewMode, setViewMode] = useState(initialView); // 'courses' | 'electives' | 'mentors' | 'timetable'
 
@@ -806,7 +807,7 @@ export default function SecondSemesterSection({
                 >
                   <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#211d70' }}>{sem.semester}</div>
                   <div style={{ fontSize: '11.5px', fontWeight: '600', color: '#626262', margin: '4px 0 8px' }}>
-                    {sem.status} • {idx === 1 ? totalRegisteredUnits : sem.units} Units
+                    {idx === 0 && resultPublished && sem.publishedStatus ? sem.publishedStatus : sem.status} • {idx === 1 ? totalRegisteredUnits : sem.units} Units
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '12px', color: '#333333', lineHeight: '1.55', listStyleType: 'disc' }}>
                     {sem.courses.map((c) => (

@@ -47,14 +47,14 @@ export default async function handler(req, res) {
         const decoded = decodePayload(text);
         if (decoded) {
           memoryCache.set(kvKey, decoded);
-          return res.status(200).json({ ok: true, source: 'cloud', data: decoded });
+          return res.status(200).json({ ok: true, source: 'cloud', serverNowMs: Date.now(), data: decoded });
         }
       }
     } catch {
       // fall through to warm cache
     }
     const cached = memoryCache.get(kvKey) || null;
-    return res.status(200).json({ ok: true, source: cached ? 'cache' : 'empty', data: cached });
+    return res.status(200).json({ ok: true, source: cached ? 'cache' : 'empty', serverNowMs: Date.now(), data: cached });
   }
 
   if (req.method === 'POST') {

@@ -567,7 +567,8 @@ export function buildSemester2Schedule(selectedElectiveCodes = DEFAULT_SEM2_ELEC
 export const programRoadmap = [
   {
     semester: 'Semester 1 (Aug – Dec 2026)',
-    status: 'Cleared • Declared 30 Dec 2026 (SGPA: 10.00 • 396/400)',
+    status: 'Examinations Concluded • Result Releases 30 Dec 2026 (11:00 AM IST)',
+    publishedStatus: 'Cleared • Declared 30 Dec 2026 (SGPA: 10.00 • 396/400)',
     units: 17,
     courses: [
       'AIML ZC416: Mathematical Foundations for ML (4 Units)',

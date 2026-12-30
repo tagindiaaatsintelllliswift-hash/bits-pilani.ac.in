@@ -32,12 +32,16 @@ export async function fetchSyncedElectives(roll = '2026ML005831') {
   });
   if (!res.ok) throw new Error('Cloud sync fetch failed');
   const json = await res.json();
+  const headerDateMs = Date.parse(res.headers.get('date') || '');
+  const serverNowMs =
+    Number(json?.serverNowMs) || (Number.isFinite(headerDateMs) ? headerDateMs : null);
   if (!json?.ok || !json?.data || !Array.isArray(json.data.electives)) {
-    return null;
+    return serverNowMs ? { electives: null, updatedAt: 0, serverNowMs } : null;
   }
   return {
     electives: json.data.electives,
-    updatedAt: Number(json.data.updatedAt) || 0
+    updatedAt: Number(json.data.updatedAt) || 0,
+    serverNowMs
   };
 }
 

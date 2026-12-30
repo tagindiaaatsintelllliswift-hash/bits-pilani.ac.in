@@ -42,7 +42,7 @@ function sem2SyncDevPlugin() {
           const text = upstream.ok ? await upstream.text() : '';
           const data = decodePayload(text);
           res.statusCode = 200;
-          res.end(JSON.stringify({ ok: true, source: data ? 'cloud' : 'empty', data }));
+          res.end(JSON.stringify({ ok: true, source: data ? 'cloud' : 'empty', serverNowMs: Date.now(), data }));
           return;
         }
 
