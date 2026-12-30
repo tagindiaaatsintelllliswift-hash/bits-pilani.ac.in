@@ -540,6 +540,7 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
       {/* 3A. END SEMESTER GRADE STATEMENT VIEW */}
       {activeSubTab === 'grade_statement' ? (
         <div
+          id="bits-result-printable-area"
           style={{
             backgroundColor: '#ffffff',
             borderRadius: '6px',
@@ -799,6 +800,7 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
       ) : activeSubTab === 'practical_project' ? (
         /* 3B. SEMESTER PRACTICAL PROJECT GRADE SCORECARD (SEPARATE FROM 400M GRADE SHEET • 99.5/100 • GRADE A++) */
         <div
+          id="bits-result-printable-area"
           style={{
             backgroundColor: '#ffffff',
             borderRadius: '6px',

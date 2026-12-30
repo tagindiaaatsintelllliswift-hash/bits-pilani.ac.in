@@ -21,6 +21,245 @@ import { bitsLogoBase64 } from '../data/bitsLogoBase64';
 import { bitsOfficialStampBase64 } from '../data/bitsStampBase64';
 import { isSem1ResultPublished } from '../utils/resultReleaseGate';
 
+function rasterizeImageToPng(src, targetWidth = 400, targetHeight = 400) {
+  return new Promise((resolve) => {
+    if (!src) {
+      resolve(null);
+      return;
+    }
+    if (src.startsWith('data:image/png')) {
+      resolve(src);
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width || targetWidth;
+        const h = img.naturalHeight || img.height || targetHeight;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(null);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/png', 1.0));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function triggerPdfSave(pdf, fileName) {
+  try {
+    const blob = pdf.output('blob');
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = fileName;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      if (link.parentNode) link.parentNode.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+    }, 3500);
+  } catch {
+    pdf.save(fileName);
+  }
+}
+
+async function generateNativeFallbackPdf({ isPractical, scorecard, practical, fileName }) {
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const logoPng = await rasterizeImageToPng(bitsLogoBase64, 580, 192);
+  const stampPng = await rasterizeImageToPng(bitsOfficialStampBase64, 240, 240);
+
+  // Outer Institutional Border
+  pdf.setDrawColor(33, 29, 112);
+  pdf.setLineWidth(0.8);
+  pdf.rect(10, 10, 190, 277);
+
+  if (logoPng) {
+    pdf.addImage(logoPng, 'PNG', 16, 15, 42, 14);
+  }
+  pdf.setTextColor(237, 28, 36);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(8.5);
+  pdf.text('BIRLA INSTITUTE OF TECHNOLOGY & SCIENCE, PILANI (RAJASTHAN)', 62, 18);
+
+  pdf.setTextColor(33, 29, 112);
+  pdf.setFontSize(12);
+  pdf.text('WORK INTEGRATED LEARNING PROGRAMMES (WILP)', 62, 23.5);
+
+  pdf.setTextColor(51, 51, 51);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(8.5);
+  pdf.text('DIVISION OF EVALUATION & EXAMINATIONS • HYDERABAD CAMPUS', 62, 28);
+
+  // Title banner
+  pdf.setFillColor(33, 29, 112);
+  pdf.rect(16, 34, 178, 8, 'F');
+  pdf.setTextColor(252, 185, 0);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(9.5);
+  pdf.text(
+    isPractical
+      ? 'SEMESTER PRACTICAL PROJECT GRADE STATEMENT — FIRST SEMESTER 2026-27'
+      : 'END SEMESTER GRADE STATEMENT — FIRST SEMESTER 2026-27',
+    105,
+    39.2,
+    { align: 'center' }
+  );
+
+  // Particulars box
+  pdf.setFillColor(247, 247, 247);
+  pdf.setDrawColor(216, 219, 228);
+  pdf.rect(16, 46, 178, isPractical ? 34 : 26, 'FD');
+  pdf.setTextColor(19, 22, 47);
+  pdf.setFontSize(9);
+
+  const roll = isPractical ? practical.rollNumber : scorecard.rollNumber;
+  const refNo = isPractical ? practical.statementRefNo : scorecard.transcriptRefNo;
+  pdf.setFont('helvetica', 'bold');
+  pdf.text(`Student Name: ${scorecard.studentName}`, 20, 52);
+  pdf.text(`ID No.: ${roll}`, 130, 52);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text(`Programme: ${scorecard.program}`, 20, 58);
+  pdf.text(`Ref: ${refNo}`, 130, 58);
+  pdf.text(`Semester: First Semester 2026-27`, 20, 64);
+  pdf.text(`Declaration: ${scorecard.declarationDate} (${scorecard.declarationTime})`, 130, 64);
+
+  let y = isPractical ? 86 : 78;
+
+  if (isPractical) {
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(8.5);
+    pdf.text(`Project (${practical.courseCode}): ${practical.projectTitle.slice(0, 92)}`, 20, 72);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(`Evaluation Board: ${practical.evaluators}`, 20, 77);
+
+    // Table header
+    pdf.setFillColor(33, 29, 112);
+    pdf.rect(16, y, 178, 8, 'F');
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Evaluation Category', 19, y + 5.5);
+    pdf.text('Max', 132, y + 5.5, { align: 'center' });
+    pdf.text('Awarded', 152, y + 5.5, { align: 'center' });
+    pdf.text('Grade', 178, y + 5.5, { align: 'center' });
+    y += 8;
+
+    practical.categories.forEach((cat, i) => {
+      pdf.setFillColor(i % 2 === 0 ? 255 : 247, i % 2 === 0 ? 255 : 247, i % 2 === 0 ? 255 : 247);
+      pdf.rect(16, y, 178, 12, 'F');
+      pdf.setTextColor(19, 22, 47);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(8.5);
+      pdf.text(cat.category, 19, y + 5);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(7.5);
+      pdf.text(cat.remarks, 19, y + 9.5);
+      pdf.setFontSize(9);
+      pdf.text(cat.maxMarks.toFixed(1), 132, y + 7, { align: 'center' });
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(cat.obtainedMarks.toFixed(1), 152, y + 7, { align: 'center' });
+      pdf.text(cat.grade, 178, y + 7, { align: 'center' });
+      y += 12;
+    });
+
+    pdf.setFillColor(244, 246, 251);
+    pdf.rect(16, y, 178, 9, 'FD');
+    pdf.setTextColor(33, 29, 112);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('SEMESTER PRACTICAL PROJECT TOTAL', 19, y + 6);
+    pdf.text('100.0', 132, y + 6, { align: 'center' });
+    pdf.text('99.5', 152, y + 6, { align: 'center' });
+    pdf.text(practical.grade, 178, y + 6, { align: 'center' });
+    y += 18;
+  } else {
+    pdf.setFillColor(33, 29, 112);
+    pdf.rect(16, y, 178, 8, 'F');
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(8);
+    pdf.text('Course No.', 19, y + 5.5);
+    pdf.text('Course Title', 44, y + 5.5);
+    pdf.text('Units', 112, y + 5.5, { align: 'center' });
+    pdf.text('Exam/70', 129, y + 5.5, { align: 'center' });
+    pdf.text('Prac/30', 147, y + 5.5, { align: 'center' });
+    pdf.text('Total', 164, y + 5.5, { align: 'center' });
+    pdf.text('Grade', 178, y + 5.5, { align: 'center' });
+    pdf.text('GP', 189, y + 5.5, { align: 'center' });
+    y += 8;
+
+    scorecard.subjectScores.forEach((s, i) => {
+      pdf.setFillColor(i % 2 === 0 ? 255 : 247, i % 2 === 0 ? 255 : 247, i % 2 === 0 ? 255 : 247);
+      pdf.rect(16, y, 178, 9, 'F');
+      pdf.setTextColor(19, 22, 47);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(s.code, 19, y + 6);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text(s.name.slice(0, 38), 44, y + 6);
+      pdf.text(s.units.toFixed(1), 112, y + 6, { align: 'center' });
+      pdf.text(s.exam70.toFixed(1), 129, y + 6, { align: 'center' });
+      pdf.text(s.practical30.toFixed(1), 147, y + 6, { align: 'center' });
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(s.obtained.toFixed(1), 164, y + 6, { align: 'center' });
+      pdf.text(s.grade, 178, y + 6, { align: 'center' });
+      pdf.text(String(s.gradePoint), 189, y + 6, { align: 'center' });
+      y += 9;
+    });
+
+    pdf.setFillColor(244, 246, 251);
+    pdf.rect(16, y, 178, 9, 'FD');
+    pdf.setTextColor(33, 29, 112);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('CUMULATIVE SEMESTER SUMMARY', 19, y + 6);
+    pdf.text('17.0', 112, y + 6, { align: 'center' });
+    pdf.text('276.5', 129, y + 6, { align: 'center' });
+    pdf.text('119.5', 147, y + 6, { align: 'center' });
+    pdf.text('396.0/400', 164, y + 6, { align: 'center' });
+    pdf.text('A', 178, y + 6, { align: 'center' });
+    pdf.text('10', 189, y + 6, { align: 'center' });
+    y += 18;
+  }
+
+  // Summary strip
+  pdf.setFillColor(247, 247, 247);
+  pdf.rect(16, y, 178, 16, 'FD');
+  pdf.setTextColor(19, 22, 47);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(9.5);
+  if (isPractical) {
+    pdf.text('Total Practical Marks: 99.5 / 100 (99.50%)', 20, y + 6.5);
+    pdf.text(`Grade Awarded: ${practical.grade} (${practical.qualitativeStanding})`, 20, y + 12.5);
+    pdf.text('Report: AC (Allowed to Continue)', 125, y + 9.5);
+  } else {
+    pdf.text('Total Marks: 396.0 / 400 (99.00%)', 20, y + 6.5);
+    pdf.text(`Accumulated Units: ${scorecard.accumulatedUnits} • Units in CGPA: ${scorecard.unitsForCgpa}`, 20, y + 12.5);
+    pdf.text(`SGPA: ${scorecard.sgpa} • CGPA: ${scorecard.cgpa} • Report: AC`, 118, y + 9.5);
+  }
+  y += 26;
+
+  if (stampPng) {
+    pdf.addImage(stampPng, 'PNG', 95, y, 22, 22);
+  }
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(9);
+  pdf.text('Controller of Examinations', 150, y + 15);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(8);
+  pdf.text('Dr. M. S. Radhakrishnan • BITS Pilani (WILP)', 138, y + 20);
+
+  triggerPdfSave(pdf, fileName);
+}
+
 export default function OfficialGradeCardModal({
   isOpen,
   onClose,
@@ -33,6 +272,7 @@ export default function OfficialGradeCardModal({
   const [isGenerating, setIsGenerating] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const gradeCardRef = useRef(null);
+  const scrollBodyRef = useRef(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -51,24 +291,58 @@ export default function OfficialGradeCardModal({
     ? 'SEMESTER PRACTICAL PROJECT GRADE STATEMENT — FIRST SEMESTER 2026–27'
     : 'END SEMESTER GRADE STATEMENT — FIRST SEMESTER 2026–27';
 
+  const fileName = isPractical
+    ? `BITS_Pilani_WILP_Practical_Project_Grade_${activeRoll}.pdf`
+    : `BITS_Pilani_WILP_End_Semester_Grade_Statement_${activeRoll}.pdf`;
+
   const doCaptureAndDownload = async () => {
     const element = gradeCardRef.current;
     if (!element) {
       throw new Error('Grade sheet element not found in DOM');
     }
 
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+
+    const [logoPng, stampPng] = await Promise.all([
+      rasterizeImageToPng(bitsLogoBase64, 580, 192),
+      rasterizeImageToPng(bitsOfficialStampBase64, 240, 240)
+    ]);
+
+    await new Promise((resolve) => setTimeout(resolve, 120));
 
     const canvas = await html2canvas(element, {
       scale: 2,
       useCORS: true,
-      allowTaint: false,
+      allowTaint: true,
       logging: false,
       backgroundColor: '#ffffff',
       windowWidth: 1200,
+      windowHeight: 1600,
       scrollX: 0,
       scrollY: 0,
       onclone: (clonedDoc) => {
+        const backdrop = clonedDoc.querySelector('.bits-print-modal-backdrop');
+        if (backdrop) {
+          backdrop.style.position = 'static';
+          backdrop.style.height = 'auto';
+          backdrop.style.overflow = 'visible';
+          backdrop.style.padding = '0';
+          backdrop.style.background = '#ffffff';
+        }
+        const shell = clonedDoc.querySelector('.bits-print-modal-shell');
+        if (shell) {
+          shell.style.maxHeight = 'none';
+          shell.style.overflow = 'visible';
+          shell.style.boxShadow = 'none';
+        }
+        const scrollBody = clonedDoc.querySelector('.bits-print-scroll-body');
+        if (scrollBody) {
+          scrollBody.style.overflow = 'visible';
+          scrollBody.style.maxHeight = 'none';
+          scrollBody.style.padding = '0';
+        }
         const clonedElement = clonedDoc.getElementById('bits-official-grade-sheet');
         if (clonedElement) {
           clonedElement.style.width = '800px';
@@ -78,9 +352,17 @@ export default function OfficialGradeCardModal({
           clonedElement.style.margin = '0 auto';
           clonedElement.style.boxSizing = 'border-box';
           clonedElement.style.boxShadow = 'none';
+          const logoImg = clonedElement.querySelector('img[alt="BITS Pilani Logo"]');
+          if (logoImg && logoPng) logoImg.setAttribute('src', logoPng);
+          const sealImg = clonedElement.querySelector('img[alt="BITS Pilani Official Seal"]');
+          if (sealImg && stampPng) sealImg.setAttribute('src', stampPng);
         }
       }
     });
+
+    if (!canvas || canvas.width < 100 || canvas.height < 100) {
+      throw new Error('Rendered canvas empty');
+    }
 
     const imgData = canvas.toDataURL('image/png', 1.0);
     const pdf = new jsPDF({
@@ -117,25 +399,7 @@ export default function OfficialGradeCardModal({
       }
     }
 
-    const fileName = isPractical
-      ? `BITS_Pilani_WILP_Practical_Project_Grade_${activeRoll}.pdf`
-      : `BITS_Pilani_WILP_End_Semester_Grade_Statement_${activeRoll}.pdf`;
-
-    try {
-      const blob = pdf.output('blob');
-      const blobUrl = URL.createObjectURL(blob);
-      const downloadLink = document.createElement('a');
-      downloadLink.href = blobUrl;
-      downloadLink.download = fileName;
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      setTimeout(() => {
-        document.body.removeChild(downloadLink);
-        URL.revokeObjectURL(blobUrl);
-      }, 3000);
-    } catch {
-      pdf.save(fileName);
-    }
+    triggerPdfSave(pdf, fileName);
   };
 
   const handleDownloadPdf = async () => {
@@ -145,20 +409,32 @@ export default function OfficialGradeCardModal({
       setDownloadSuccess(true);
       setTimeout(() => setDownloadSuccess(false), 3500);
     } catch (error) {
-      console.error('Error generating PDF:', error);
-      alert('Generating printable grade statement view. Choose "Save as PDF" from print dialog.');
-      window.print();
+      console.warn('Primary canvas PDF capture failed, generating direct vector PDF:', error);
+      try {
+        await generateNativeFallbackPdf({ isPractical, scorecard, practical, fileName });
+        setDownloadSuccess(true);
+        setTimeout(() => setDownloadSuccess(false), 3500);
+      } catch (fallbackErr) {
+        console.error('Fallback PDF generation failed:', fallbackErr);
+        window.print();
+      }
     } finally {
       setIsGenerating(false);
     }
   };
 
   const handlePrint = () => {
-    window.print();
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+    setTimeout(() => {
+      window.print();
+    }, 50);
   };
 
   return (
     <div
+      className="bits-print-modal-backdrop"
       style={{
         position: 'fixed',
         top: 0,
@@ -180,6 +456,7 @@ export default function OfficialGradeCardModal({
       }}
     >
       <div
+        className="bits-print-modal-shell"
         style={{
           backgroundColor: '#ffffff',
           borderRadius: '8px',
@@ -194,6 +471,7 @@ export default function OfficialGradeCardModal({
       >
         {/* Modal Top Control Bar */}
         <div
+          className="no-print"
           style={{
             backgroundColor: '#13162f',
             color: '#ffffff',
@@ -238,6 +516,7 @@ export default function OfficialGradeCardModal({
               }}
             >
               <button
+                type="button"
                 onClick={() => setDocType('sem1_final')}
                 style={{
                   padding: '5px 11px',
@@ -253,6 +532,7 @@ export default function OfficialGradeCardModal({
                 Sem 1 Grade Sheet (396/400)
               </button>
               <button
+                type="button"
                 onClick={() => setDocType('practical_project')}
                 style={{
                   padding: '5px 11px',
@@ -270,6 +550,7 @@ export default function OfficialGradeCardModal({
             </div>
 
             <button
+              type="button"
               onClick={handleDownloadPdf}
               disabled={isGenerating}
               style={{
@@ -297,6 +578,7 @@ export default function OfficialGradeCardModal({
             </button>
 
             <button
+              type="button"
               onClick={handlePrint}
               style={{
                 backgroundColor: '#ffffff',
@@ -316,6 +598,7 @@ export default function OfficialGradeCardModal({
             </button>
 
             <button
+              type="button"
               onClick={onClose}
               style={{
                 backgroundColor: 'transparent',
@@ -335,7 +618,7 @@ export default function OfficialGradeCardModal({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div style={{ overflowY: 'auto', padding: '24px', backgroundColor: '#f4f5f8' }}>
+        <div ref={scrollBodyRef} className="bits-print-scroll-body" style={{ overflowY: 'auto', padding: '24px', backgroundColor: '#f4f5f8' }}>
           <div
             id="bits-official-grade-sheet"
             ref={gradeCardRef}
