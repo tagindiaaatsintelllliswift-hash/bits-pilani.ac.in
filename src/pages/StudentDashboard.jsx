@@ -12,14 +12,12 @@ import {
   FaUserTie,
   FaLayerGroup,
   FaReceipt,
-  FaDownload,
   FaUniversity,
   FaIdCard,
   FaEnvelope
 } from 'react-icons/fa';
 import MstResultsSection from '../components/MstResultsSection';
 import SecondSemesterSection from '../components/SecondSemesterSection';
-import OfficialGradeCardModal from '../components/OfficialGradeCardModal';
 import ExamFeeReceiptModal from '../components/ExamFeeReceiptModal';
 import {
   semester2Meta,
@@ -27,7 +25,6 @@ import {
   semester2ElectivesCatalog,
   semester2Mentors,
   programRoadmap,
-  rohanSem1FinalScorecard,
   loadSelectedElectiveCodes,
   buildSemester2Schedule
 } from '../data/semester2CurriculumData';
@@ -48,8 +45,6 @@ export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState('sem2'); // Default to Second Semester Course Selection & Mentors
   const [sem2View, setSem2View] = useState('courses');
   const [resultsSubTab, setResultsSubTab] = useState('grade_statement');
-  const [isGradeSheetOpen, setIsGradeSheetOpen] = useState(false);
-  const [gradeModalType, setGradeModalType] = useState('sem1_final');
   const [isFeeReceiptOpen, setIsFeeReceiptOpen] = useState(false);
   const [selectedElectiveCodes, setSelectedElectiveCodes] = useState(() => loadSelectedElectiveCodes());
   const [syncStatus, setSyncStatus] = useState('synced'); // 'syncing' | 'synced' | 'offline'
@@ -162,7 +157,7 @@ export default function StudentDashboard() {
             <div>
               <span style={{ fontSize: '12px', fontWeight: '700', color: '#211d70', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
                 {resultPublished
-                  ? 'Second Semester 2026–27 • First Semester SGPA 10.00 (AC)'
+                  ? 'Second Semester 2026–27 • M.Tech. AI & ML (WILP)'
                   : 'Second Semester 2026–27 • Sem 1 Result Releases Today at 11:00 AM IST'}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: '4px 0 6px' }}>
@@ -248,7 +243,7 @@ export default function StudentDashboard() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
               <h4 style={{ fontSize: '16.5px', fontWeight: '700', color: '#211d70', margin: 0 }}>
                 {resultPublished
-                  ? 'First Semester Grade Sheet Published (396.0 / 400 • SGPA 10.00) & Second Semester Commences 02 Jan 2027'
+                  ? 'Second Semester Commences 02 January 2027 • First Semester Results Declared'
                   : 'First Semester Result Releases Today at 11:00 AM IST (30 Dec 2026) & Second Semester Commences 02 Jan 2027'}
               </h4>
               <span style={{ backgroundColor: '#fcb900', color: '#13162f', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '4px', textTransform: 'uppercase' }}>
@@ -260,8 +255,7 @@ export default function StudentDashboard() {
             <p style={{ fontSize: '13.5px', lineHeight: '1.55', color: '#333333', margin: '0 0 14px' }}>
               {resultPublished ? (
                 <>
-                  {rohanSem1FinalScorecard.studentName} ({rohanSem1FinalScorecard.rollNumber}) cleared all 4 First Semester courses (17 Credit Units) with{' '}
-                  <strong>396.0 / 400.0 (99.00% • SGPA 10.00 • CGPA 10.00)</strong> and earned <strong>Grade A++ (99.5 / 100)</strong> in the Semester Practical Project (BITS F113-PR). Customize your Second Semester demanding electives below ahead of <strong>02 January 2027</strong>.
+                  Customize your Second Semester demanding electives below ahead of <strong>02 January 2027</strong>. To inspect your First Semester End-Semester Grade Statement, Semester Practical Project Grade, and Class Merit Ranking (with official PDF downloads), open the Results section.
                 </>
               ) : (
                 <>
@@ -271,52 +265,6 @@ export default function StudentDashboard() {
               )}
             </p>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              {resultPublished && (
-                <>
-                  <button
-                    onClick={() => {
-                      setGradeModalType('sem1_final');
-                      setIsGradeSheetOpen(true);
-                    }}
-                    style={{
-                      backgroundColor: '#ed1c24',
-                      color: '#ffffff',
-                      border: 'none',
-                      padding: '8px 16px',
-                      borderRadius: '4px',
-                      fontWeight: '700',
-                      fontSize: '12.5px',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    <FaDownload /> Download Sem 1 Grade Sheet (PDF)
-                  </button>
-                  <button
-                    onClick={() => {
-                      setResultsSubTab('practical_project');
-                      setActiveTab('results');
-                    }}
-                    style={{
-                      backgroundColor: '#13162f',
-                      color: '#fcb900',
-                      border: 'none',
-                      padding: '8px 16px',
-                      borderRadius: '4px',
-                      fontWeight: '700',
-                      fontSize: '12.5px',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    <FaGraduationCap /> Practical Project Grade (99.5 • A++) →
-                  </button>
-                </>
-              )}
               <button
                 onClick={() => {
                   setResultsSubTab('grade_statement');
@@ -338,7 +286,7 @@ export default function StudentDashboard() {
               >
                 <FaGraduationCap style={{ color: '#fcb900' }} />{' '}
                 {resultPublished
-                  ? 'Sem 1 Grade Statement & Class Ranking →'
+                  ? 'View Sem 1 Result, Practical Grade & Ranking →'
                   : 'Result Declaration Countdown (11:00 AM IST) →'}
               </button>
               <button
@@ -408,7 +356,7 @@ export default function StudentDashboard() {
               id: 'results',
               icon: <FaTrophy />,
               label: 'First Semester Result, Practical Grade & Ranking',
-              badge: resultPublished ? '396/400 • Practical A++' : 'Releases 11:00 AM IST'
+              badge: resultPublished ? 'Results Declared' : 'Releases 11:00 AM IST'
             },
             {
               id: 'overview',
@@ -626,18 +574,15 @@ export default function StudentDashboard() {
 
                   <div style={{ backgroundColor: '#f4f6fb', border: '1px solid #d8dbe4', borderLeft: '4px solid #fcb900', borderRadius: '4px', padding: '14px' }}>
                     <span style={{ color: '#211d70', display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase' }}>
-                      {resultPublished ? 'Sem 1 Transcript Summary' : 'Sem 1 Result Status'}
+                      Sem 1 Result Status
                     </span>
                     {resultPublished ? (
                       <>
                         <strong style={{ color: '#13162f', fontSize: '14.5px', display: 'block', marginTop: '2px' }}>
-                          SGPA 10.00 • CGPA 10.00
+                          Results Declared (30 Dec 2026)
                         </strong>
-                        <span style={{ color: '#211d70', display: 'block', fontSize: '12px', marginTop: '4px', fontWeight: '700' }}>
-                          396.0 / 400.0 (Grade A) • Practical: 99.5 / 100 (A++)
-                        </span>
-                        <span style={{ color: '#626262', display: 'block', fontSize: '11px', marginTop: '2px' }}>
-                          Declared 30 Dec 2026 • 17.0 Units Cleared
+                        <span style={{ color: '#211d70', display: 'block', fontSize: '12px', marginTop: '4px', fontWeight: '600' }}>
+                          Grade Statement, Practical Project Grade &amp; Class Ranking available
                         </span>
                       </>
                     ) : (
@@ -656,77 +601,30 @@ export default function StudentDashboard() {
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' }}>
-                    {resultPublished ? (
-                      <>
-                        <button
-                          onClick={() => {
-                            setGradeModalType('sem1_final');
-                            setIsGradeSheetOpen(true);
-                          }}
-                          style={{
-                            width: '100%',
-                            padding: '10px',
-                            backgroundColor: '#ed1c24',
-                            color: '#ffffff',
-                            border: 'none',
-                            borderRadius: '4px',
-                            fontWeight: '700',
-                            fontSize: '12.5px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '8px'
-                          }}
-                        >
-                          <FaDownload /> Download Sem 1 Grade Sheet (PDF)
-                        </button>
-                        <button
-                          onClick={() => {
-                            setGradeModalType('practical_project');
-                            setIsGradeSheetOpen(true);
-                          }}
-                          style={{
-                            width: '100%',
-                            padding: '10px',
-                            backgroundColor: '#13162f',
-                            color: '#fcb900',
-                            border: 'none',
-                            borderRadius: '4px',
-                            fontWeight: '700',
-                            fontSize: '12.5px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '8px'
-                          }}
-                        >
-                          <FaDownload /> Download Practical Project Grade (PDF)
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        onClick={() => setActiveTab('results')}
-                        style={{
-                          width: '100%',
-                          padding: '10px',
-                          backgroundColor: '#211d70',
-                          color: '#ffffff',
-                          border: 'none',
-                          borderRadius: '4px',
-                          fontWeight: '700',
-                          fontSize: '12.5px',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '8px'
-                        }}
-                      >
-                        <FaClock style={{ color: '#fcb900' }} /> Result Countdown (11:00 AM IST)
-                      </button>
-                    )}
+                    <button
+                      onClick={() => {
+                        setResultsSubTab('grade_statement');
+                        setActiveTab('results');
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '10px',
+                        backgroundColor: resultPublished ? '#ed1c24' : '#211d70',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '4px',
+                        fontWeight: '700',
+                        fontSize: '12.5px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px'
+                      }}
+                    >
+                      <FaGraduationCap style={{ color: resultPublished ? '#ffffff' : '#fcb900' }} />{' '}
+                      {resultPublished ? 'Open Results & Download PDFs' : 'Result Countdown (11:00 AM IST)'}
+                    </button>
 
                     <button
                       onClick={() => {
@@ -804,14 +702,6 @@ export default function StudentDashboard() {
           </div>
         )}
       </div>
-
-      {/* Official BITS Pilani Grade Sheet PDF Modal */}
-      <OfficialGradeCardModal
-        isOpen={isGradeSheetOpen && resultPublished}
-        onClose={() => setIsGradeSheetOpen(false)}
-        nowMs={effectiveNowMs}
-        initialResultType={gradeModalType}
-      />
 
       {/* Official BITS Pilani Fee Receipt Modal */}
       <ExamFeeReceiptModal

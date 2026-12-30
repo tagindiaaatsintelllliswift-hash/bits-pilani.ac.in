@@ -259,35 +259,49 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
-              <span
-                style={{
-                  backgroundColor: '#fcb900',
-                  color: '#13162f',
-                  padding: '3px 10px',
-                  borderRadius: '4px',
-                  fontSize: '11px',
-                  fontWeight: '700',
-                  textTransform: 'uppercase',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px'
-                }}
-              >
-                <FaAward /> End Semester Grade Statement
-              </span>
-              <span
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.12)',
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  color: '#ffffff',
-                  padding: '3px 10px',
-                  borderRadius: '4px',
-                  fontSize: '11px',
-                  fontWeight: '700'
-                }}
-              >
-                {scorecard.accumulatedUnits} Units Cleared • Status: AC
-              </span>
+                <span
+                  style={{
+                    backgroundColor: '#fcb900',
+                    color: '#13162f',
+                    padding: '3px 10px',
+                    borderRadius: '4px',
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    textTransform: 'uppercase',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px'
+                  }}
+                >
+                  {activeSubTab === 'practical_project' ? (
+                    <>
+                      <FaProjectDiagram /> Semester Practical Project Grade
+                    </>
+                  ) : activeSubTab === 'class_ranking' ? (
+                    <>
+                      <FaTrophy /> Whole Class Merit List
+                    </>
+                  ) : (
+                    <>
+                      <FaAward /> End Semester Grade Statement
+                    </>
+                  )}
+                </span>
+                <span
+                  style={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                    border: '1px solid rgba(255, 255, 255, 0.3)',
+                    color: '#ffffff',
+                    padding: '3px 10px',
+                    borderRadius: '4px',
+                    fontSize: '11px',
+                    fontWeight: '700'
+                  }}
+                >
+                  {activeSubTab === 'practical_project'
+                    ? `${practical.courseCode} • 4 Categories Evaluated`
+                    : `${scorecard.accumulatedUnits} Units Cleared • Status: AC`}
+                </span>
             </div>
 
             <h1 style={{ fontSize: '23px', fontWeight: '700', margin: '4px 0 6px', color: '#ffffff' }}>
@@ -819,6 +833,38 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  backgroundColor: '#f7f7f7',
+                  padding: '6px 14px',
+                  borderRadius: '4px',
+                  border: '1px solid #e5e5e7'
+                }}
+              >
+                <img
+                  src={bitsOfficialStampBase64}
+                  alt="BITS Pilani Official Seal"
+                  style={{
+                    width: '52px',
+                    height: '52px',
+                    objectFit: 'contain',
+                    transform: 'rotate(-2deg)'
+                  }}
+                />
+                <div style={{ textAlign: 'left' }}>
+                  <span style={{ fontSize: '9.5px', color: '#626262', fontWeight: '600', textTransform: 'uppercase', display: 'block' }}>
+                    Controller Verification
+                  </span>
+                  <div style={{ fontSize: '12px', fontWeight: '700', color: '#211d70', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <FaCheckCircle style={{ color: '#211d70' }} /> Digitally Issued
+                  </div>
+                  <span style={{ fontSize: '9.5px', color: '#626262' }}>Ref: {practical.statementRefNo}</span>
+                </div>
+              </div>
+
               <button
                 onClick={() => {
                   setModalInitialType('practical_project');
