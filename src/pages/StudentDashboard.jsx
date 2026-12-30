@@ -47,7 +47,9 @@ export default function StudentDashboard() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('sem2'); // Default to Second Semester Course Selection & Mentors
   const [sem2View, setSem2View] = useState('courses');
+  const [resultsSubTab, setResultsSubTab] = useState('grade_statement');
   const [isGradeSheetOpen, setIsGradeSheetOpen] = useState(false);
+  const [gradeModalType, setGradeModalType] = useState('sem1_final');
   const [isFeeReceiptOpen, setIsFeeReceiptOpen] = useState(false);
   const [selectedElectiveCodes, setSelectedElectiveCodes] = useState(() => loadSelectedElectiveCodes());
   const [syncStatus, setSyncStatus] = useState('synced'); // 'syncing' | 'synced' | 'offline'
@@ -259,38 +261,65 @@ export default function StudentDashboard() {
               {resultPublished ? (
                 <>
                   {rohanSem1FinalScorecard.studentName} ({rohanSem1FinalScorecard.rollNumber}) cleared all 4 First Semester courses (17 Credit Units) with{' '}
-                  <strong>396.0 / 400.0 (99.00% • SGPA 10.00 • CGPA 10.00)</strong>. Customize your Second Semester demanding electives below (LLMs for Generative AI, Agentic AI, MLOps, NLP, Computer Vision &amp; more) ahead of <strong>02 January 2027</strong>.
+                  <strong>396.0 / 400.0 (99.00% • SGPA 10.00 • CGPA 10.00)</strong> and earned <strong>Grade A++ (99.5 / 100)</strong> in the Semester Practical Project (BITS F113-PR). Customize your Second Semester demanding electives below ahead of <strong>02 January 2027</strong>.
                 </>
               ) : (
                 <>
-                  {studentName} ({studentRoll}) — Your First Semester End-Semester Grade Statement and Whole Class Merit Ranking will publish automatically at{' '}
+                  {studentName} ({studentRoll}) — Your First Semester End-Semester Grade Statement, Semester Practical Project Grade, and Whole Class Merit Ranking will publish automatically at{' '}
                   <strong>11:00:00 AM IST on 30 December 2026</strong>. Meanwhile, review and customize your Second Semester demanding electives below ahead of <strong>02 January 2027</strong>.
                 </>
               )}
             </p>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               {resultPublished && (
-                <button
-                  onClick={() => setIsGradeSheetOpen(true)}
-                  style={{
-                    backgroundColor: '#ed1c24',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '8px 16px',
-                    borderRadius: '4px',
-                    fontWeight: '700',
-                    fontSize: '12.5px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}
-                >
-                  <FaDownload /> Download Sem 1 Grade Sheet (PDF)
-                </button>
+                <>
+                  <button
+                    onClick={() => {
+                      setGradeModalType('sem1_final');
+                      setIsGradeSheetOpen(true);
+                    }}
+                    style={{
+                      backgroundColor: '#ed1c24',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: '4px',
+                      fontWeight: '700',
+                      fontSize: '12.5px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    <FaDownload /> Download Sem 1 Grade Sheet (PDF)
+                  </button>
+                  <button
+                    onClick={() => {
+                      setResultsSubTab('practical_project');
+                      setActiveTab('results');
+                    }}
+                    style={{
+                      backgroundColor: '#13162f',
+                      color: '#fcb900',
+                      border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: '4px',
+                      fontWeight: '700',
+                      fontSize: '12.5px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    <FaGraduationCap /> Practical Project Grade (99.5 • A++) →
+                  </button>
+                </>
               )}
               <button
                 onClick={() => {
+                  setResultsSubTab('grade_statement');
                   setActiveTab('results');
                 }}
                 style={{
@@ -378,8 +407,8 @@ export default function StudentDashboard() {
             {
               id: 'results',
               icon: <FaTrophy />,
-              label: 'First Semester Result & Class Ranking',
-              badge: resultPublished ? '396/400 • Rank #1 of 45' : 'Releases 11:00 AM IST'
+              label: 'First Semester Result, Practical Grade & Ranking',
+              badge: resultPublished ? '396/400 • Practical A++' : 'Releases 11:00 AM IST'
             },
             {
               id: 'overview',
@@ -442,7 +471,7 @@ export default function StudentDashboard() {
             resultPublished={resultPublished}
           />
         ) : activeTab === 'results' ? (
-          <MstResultsSection nowMs={effectiveNowMs} />
+          <MstResultsSection initialSubTab={resultsSubTab} nowMs={effectiveNowMs} />
         ) : (
           /* Overview Tab: Dynamic Second Semester Timetable, Mentors & Profile */
           <div style={{ display: 'grid', gridTemplateColumns: '3fr 1.3fr', gap: '28px' }} className="dashboard_grid">
@@ -605,7 +634,7 @@ export default function StudentDashboard() {
                           SGPA 10.00 • CGPA 10.00
                         </strong>
                         <span style={{ color: '#211d70', display: 'block', fontSize: '12px', marginTop: '4px', fontWeight: '700' }}>
-                          396.0 / 400.0 (99.00% • Grade A)
+                          396.0 / 400.0 (Grade A) • Practical: 99.5 / 100 (A++)
                         </span>
                         <span style={{ color: '#626262', display: 'block', fontSize: '11px', marginTop: '2px' }}>
                           Declared 30 Dec 2026 • 17.0 Units Cleared
@@ -628,26 +657,54 @@ export default function StudentDashboard() {
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' }}>
                     {resultPublished ? (
-                      <button
-                        onClick={() => setIsGradeSheetOpen(true)}
-                        style={{
-                          width: '100%',
-                          padding: '10px',
-                          backgroundColor: '#ed1c24',
-                          color: '#ffffff',
-                          border: 'none',
-                          borderRadius: '4px',
-                          fontWeight: '700',
-                          fontSize: '12.5px',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '8px'
-                        }}
-                      >
-                        <FaDownload /> Download Sem 1 Grade Sheet (PDF)
-                      </button>
+                      <>
+                        <button
+                          onClick={() => {
+                            setGradeModalType('sem1_final');
+                            setIsGradeSheetOpen(true);
+                          }}
+                          style={{
+                            width: '100%',
+                            padding: '10px',
+                            backgroundColor: '#ed1c24',
+                            color: '#ffffff',
+                            border: 'none',
+                            borderRadius: '4px',
+                            fontWeight: '700',
+                            fontSize: '12.5px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <FaDownload /> Download Sem 1 Grade Sheet (PDF)
+                        </button>
+                        <button
+                          onClick={() => {
+                            setGradeModalType('practical_project');
+                            setIsGradeSheetOpen(true);
+                          }}
+                          style={{
+                            width: '100%',
+                            padding: '10px',
+                            backgroundColor: '#13162f',
+                            color: '#fcb900',
+                            border: 'none',
+                            borderRadius: '4px',
+                            fontWeight: '700',
+                            fontSize: '12.5px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <FaDownload /> Download Practical Project Grade (PDF)
+                        </button>
+                      </>
                     ) : (
                       <button
                         onClick={() => setActiveTab('results')}
@@ -753,6 +810,7 @@ export default function StudentDashboard() {
         isOpen={isGradeSheetOpen && resultPublished}
         onClose={() => setIsGradeSheetOpen(false)}
         nowMs={effectiveNowMs}
+        initialResultType={gradeModalType}
       />
 
       {/* Official BITS Pilani Fee Receipt Modal */}

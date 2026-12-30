@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   FaTimes,
   FaDownload,
@@ -6,12 +6,14 @@ import {
   FaCheckCircle,
   FaBarcode,
   FaSpinner,
-  FaGraduationCap
+  FaGraduationCap,
+  FaProjectDiagram
 } from 'react-icons/fa';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import {
   rohanSem1FinalScorecard,
+  rohanSem1PracticalProjectGrade,
   bitsOfficialGradeScale,
   bitsOfficialStatusSymbols
 } from '../data/semester2CurriculumData';
@@ -19,15 +21,35 @@ import { bitsLogoBase64 } from '../data/bitsLogoBase64';
 import { bitsOfficialStampBase64 } from '../data/bitsStampBase64';
 import { isSem1ResultPublished } from '../utils/resultReleaseGate';
 
-export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
+export default function OfficialGradeCardModal({
+  isOpen,
+  onClose,
+  nowMs,
+  initialResultType = 'sem1_final'
+}) {
+  const [docType, setDocType] = useState(
+    initialResultType === 'practical_project' ? 'practical_project' : 'sem1_final'
+  );
   const [isGenerating, setIsGenerating] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const gradeCardRef = useRef(null);
 
+  useEffect(() => {
+    if (isOpen) {
+      setDocType(initialResultType === 'practical_project' ? 'practical_project' : 'sem1_final');
+    }
+  }, [initialResultType, isOpen]);
+
   if (!isOpen || !isSem1ResultPublished(nowMs ?? Date.now())) return null;
 
+  const isPractical = docType === 'practical_project';
   const scorecard = rohanSem1FinalScorecard;
-  const documentTitle = 'END SEMESTER GRADE STATEMENT — FIRST SEMESTER 2026–27';
+  const practical = rohanSem1PracticalProjectGrade;
+  const activeRoll = isPractical ? practical.rollNumber : scorecard.rollNumber;
+  const activeRef = isPractical ? practical.statementRefNo : scorecard.transcriptRefNo;
+  const documentTitle = isPractical
+    ? 'SEMESTER PRACTICAL PROJECT GRADE STATEMENT — FIRST SEMESTER 2026–27'
+    : 'END SEMESTER GRADE STATEMENT — FIRST SEMESTER 2026–27';
 
   const doCaptureAndDownload = async () => {
     const element = gradeCardRef.current;
@@ -95,7 +117,9 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
       }
     }
 
-    const fileName = `BITS_Pilani_WILP_End_Semester_Grade_Statement_${scorecard.rollNumber}.pdf`;
+    const fileName = isPractical
+      ? `BITS_Pilani_WILP_Practical_Project_Grade_${activeRoll}.pdf`
+      : `BITS_Pilani_WILP_End_Semester_Grade_Statement_${activeRoll}.pdf`;
 
     try {
       const blob = pdf.output('blob');
@@ -160,7 +184,7 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
           backgroundColor: '#ffffff',
           borderRadius: '8px',
           width: '100%',
-          maxWidth: '860px',
+          maxWidth: '880px',
           maxHeight: '94vh',
           display: 'flex',
           flexDirection: 'column',
@@ -183,10 +207,16 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <FaGraduationCap style={{ color: '#fcb900', fontSize: '20px' }} />
+            {isPractical ? (
+              <FaProjectDiagram style={{ color: '#fcb900', fontSize: '20px' }} />
+            ) : (
+              <FaGraduationCap style={{ color: '#fcb900', fontSize: '20px' }} />
+            )}
             <div>
               <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', letterSpacing: '0.2px' }}>
-                BITS Pilani WILP — End Semester Grade Statement
+                {isPractical
+                  ? 'BITS Pilani WILP — Semester Practical Project Grade'
+                  : 'BITS Pilani WILP — End Semester Grade Statement'}
               </h3>
               <span style={{ fontSize: '11.5px', color: '#d8dbe4' }}>
                 Division of Evaluation &amp; Examinations • First Semester 2026–27
@@ -195,6 +225,50 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            {/* Switch between Semester Grade Statement & Practical Project Grade */}
+            <div
+              style={{
+                display: 'flex',
+                backgroundColor: '#1f2347',
+                borderRadius: '6px',
+                padding: '3px',
+                border: '1px solid rgba(255,255,255,0.2)',
+                gap: '3px',
+                flexWrap: 'wrap'
+              }}
+            >
+              <button
+                onClick={() => setDocType('sem1_final')}
+                style={{
+                  padding: '5px 11px',
+                  borderRadius: '4px',
+                  border: 'none',
+                  backgroundColor: !isPractical ? '#fcb900' : 'transparent',
+                  color: !isPractical ? '#13162f' : '#ffffff',
+                  fontSize: '11.5px',
+                  fontWeight: '700',
+                  cursor: 'pointer'
+                }}
+              >
+                Sem 1 Grade Sheet (396/400)
+              </button>
+              <button
+                onClick={() => setDocType('practical_project')}
+                style={{
+                  padding: '5px 11px',
+                  borderRadius: '4px',
+                  border: 'none',
+                  backgroundColor: isPractical ? '#fcb900' : 'transparent',
+                  color: isPractical ? '#13162f' : '#ffffff',
+                  fontSize: '11.5px',
+                  fontWeight: '700',
+                  cursor: 'pointer'
+                }}
+              >
+                Practical Project Grade (99.5 • A++)
+              </button>
+            </div>
+
             <button
               onClick={handleDownloadPdf}
               disabled={isGenerating}
@@ -213,7 +287,13 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
               }}
             >
               {isGenerating ? <FaSpinner className="fa-spin" /> : downloadSuccess ? <FaCheckCircle /> : <FaDownload />}
-              {isGenerating ? 'Generating PDF...' : downloadSuccess ? 'Downloaded!' : 'Download Grade Statement (PDF)'}
+              {isGenerating
+                ? 'Generating PDF...'
+                : downloadSuccess
+                ? 'Downloaded!'
+                : isPractical
+                ? 'Download Practical Grade (PDF)'
+                : 'Download Grade Statement (PDF)'}
             </button>
 
             <button
@@ -254,7 +334,7 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
           </div>
         </div>
 
-        {/* Modal Scrollable Body: Authentic BITS Pilani End Semester Grade Statement */}
+        {/* Modal Scrollable Body */}
         <div style={{ overflowY: 'auto', padding: '24px', backgroundColor: '#f4f5f8' }}>
           <div
             id="bits-official-grade-sheet"
@@ -310,14 +390,14 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <FaBarcode style={{ fontSize: '14px' }} />
                 <span style={{ fontFamily: 'monospace', letterSpacing: '1px' }}>
-                  *BITS-HYD-GR-{scorecard.rollNumber}*
+                  *BITS-HYD-{isPractical ? 'PRJ' : 'GR'}-{activeRoll}*
                 </span>
               </div>
               <div>
-                <strong>Statement Ref:</strong> {scorecard.transcriptRefNo}
+                <strong>Statement Ref:</strong> {activeRef}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#211d70', fontWeight: '700' }}>
-                <FaCheckCircle /> ELECTRONIC GRADE SHEET
+                <FaCheckCircle /> {isPractical ? 'SEMESTER PRACTICAL GRADE' : 'ELECTRONIC GRADE SHEET'}
               </div>
             </div>
 
@@ -371,7 +451,7 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
               </div>
             </div>
 
-            {/* Candidate Particulars (Clean Authentic WILP Header without Company Name) */}
+            {/* Candidate Particulars */}
             <div
               style={{
                 backgroundColor: '#f7f7f7',
@@ -396,7 +476,7 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
                 <span style={{ fontSize: '10px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
                   ID No.
                 </span>
-                <strong style={{ fontSize: '13.5px', color: '#211d70' }}>{scorecard.rollNumber}</strong>
+                <strong style={{ fontSize: '13.5px', color: '#211d70' }}>{activeRoll}</strong>
               </div>
 
               <div>
@@ -413,163 +493,314 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
                 <strong style={{ color: '#13162f' }}>First Semester 2026–27</strong>
               </div>
 
-              <div>
-                <span style={{ fontSize: '10px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
-                  Department
-                </span>
-                <strong style={{ color: '#13162f' }}>Dept. of Computer Science &amp; Information Systems (CSIS)</strong>
-              </div>
+              {isPractical ? (
+                <>
+                  <div style={{ gridColumn: '1 / -1', borderTop: '1px solid #e5e5e7', paddingTop: '8px' }}>
+                    <span style={{ fontSize: '10px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                      Practical Course &amp; Submitted Capstone Title ({practical.courseCode})
+                    </span>
+                    <strong style={{ color: '#211d70', fontSize: '12px', display: 'block', marginTop: '2px' }}>
+                      {practical.projectTitle}
+                    </strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: '10px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                      Practical Exam &amp; Viva Date
+                    </span>
+                    <strong style={{ color: '#13162f' }}>{practical.submissionDate}</strong>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: '10px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                      Evaluation Board
+                    </span>
+                    <strong style={{ color: '#13162f' }}>{practical.evaluators}</strong>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <span style={{ fontSize: '10px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                      Department
+                    </span>
+                    <strong style={{ color: '#13162f' }}>Dept. of Computer Science &amp; Information Systems (CSIS)</strong>
+                  </div>
 
-              <div>
-                <span style={{ fontSize: '10px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
-                  Campus Center
-                </span>
-                <strong style={{ color: '#13162f' }}>BITS Pilani, Hyderabad Campus</strong>
-              </div>
+                  <div>
+                    <span style={{ fontSize: '10px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                      Campus Center
+                    </span>
+                    <strong style={{ color: '#13162f' }}>BITS Pilani, Hyderabad Campus</strong>
+                  </div>
+                </>
+              )}
             </div>
 
-            {/* Official Course Grade Table */}
-            <div style={{ marginBottom: '20px' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px', textAlign: 'left' }}>
-                <thead>
-                  <tr style={{ backgroundColor: '#211d70', color: '#ffffff' }}>
-                    <th style={{ padding: '9px 10px', width: '95px', textAlign: 'center' }}>Course No.</th>
-                    <th style={{ padding: '9px 10px' }}>Course Title</th>
-                    <th style={{ padding: '9px 8px', width: '48px', textAlign: 'center' }}>Units</th>
-                    <th style={{ padding: '9px 8px', width: '78px', textAlign: 'center' }}>Exam /70</th>
-                    <th style={{ padding: '9px 8px', width: '82px', textAlign: 'center' }}>Practical /30</th>
-                    <th style={{ padding: '9px 8px', width: '72px', textAlign: 'center' }}>Total /100</th>
-                    <th style={{ padding: '9px 8px', width: '50px', textAlign: 'center' }}>Grade</th>
-                    <th style={{ padding: '9px 8px', width: '42px', textAlign: 'center' }}>GP</th>
-                    <th style={{ padding: '9px 8px', width: '58px', textAlign: 'center' }}>U × GP</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {scorecard.subjectScores.map((subj, idx) => (
-                    <tr
-                      key={subj.code}
-                      style={{
-                        backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f7f7f7',
-                        borderBottom: '1px solid #e5e5e7'
-                      }}
-                    >
-                      <td style={{ padding: '9px 10px', textAlign: 'center', fontWeight: '700', color: '#211d70', fontSize: '11px' }}>
-                        {subj.code}
+            {isPractical ? (
+              /* PRACTICAL PROJECT GRADE TABLE (4 CATEGORIES -> 99.5 / 100 -> A++) */
+              <div style={{ marginBottom: '20px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#211d70', color: '#ffffff' }}>
+                      <th style={{ padding: '9px 10px' }}>Evaluation Category (4 Assessment Criteria)</th>
+                      <th style={{ padding: '9px 8px', width: '78px', textAlign: 'center' }}>Max Marks</th>
+                      <th style={{ padding: '9px 8px', width: '88px', textAlign: 'center' }}>Awarded</th>
+                      <th style={{ padding: '9px 8px', width: '65px', textAlign: 'center' }}>%</th>
+                      <th style={{ padding: '9px 8px', width: '68px', textAlign: 'center' }}>Grade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {practical.categories.map((cat, idx) => (
+                      <tr
+                        key={cat.id}
+                        style={{
+                          backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f7f7f7',
+                          borderBottom: '1px solid #e5e5e7'
+                        }}
+                      >
+                        <td style={{ padding: '9px 10px' }}>
+                          <strong style={{ color: '#13162f', display: 'block' }}>{cat.category}</strong>
+                          <div style={{ fontSize: '10px', color: '#626262', marginTop: '2px' }}>{cat.description}</div>
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', color: '#333333', fontWeight: '600' }}>
+                          {cat.maxMarks.toFixed(1)}
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', color: '#211d70', fontWeight: '800', fontSize: '12.5px' }}>
+                          {cat.obtainedMarks.toFixed(1)}
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', color: '#13162f', fontWeight: '600' }}>
+                          {((cat.obtainedMarks / cat.maxMarks) * 100).toFixed(1)}%
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', color: '#211d70', fontWeight: '800' }}>
+                          {cat.grade}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr style={{ backgroundColor: '#f4f6fb', fontWeight: '700', borderTop: '2px solid #211d70' }}>
+                      <td style={{ padding: '10px 12px', color: '#211d70', fontSize: '12px' }}>
+                        SEMESTER PRACTICAL PROJECT TOTAL (4 CATEGORIES)
                       </td>
-                      <td style={{ padding: '9px 10px' }}>
-                        <strong style={{ color: '#13162f' }}>{subj.name}</strong>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#13162f' }}>
+                        {practical.totalMaxMarks.toFixed(1)}
                       </td>
-                      <td style={{ padding: '9px 8px', textAlign: 'center', color: '#333333', fontWeight: '600' }}>
-                        {subj.units.toFixed(1)}
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70', fontSize: '13.5px', fontWeight: '800' }}>
+                        {practical.totalMarksObtained.toFixed(1)}
                       </td>
-                      <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '600', color: '#13162f' }}>
-                        {subj.exam70.toFixed(1)} / 70
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#13162f' }}>
+                        {practical.overallPercentage.toFixed(1)}%
                       </td>
-                      <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '600', color: '#13162f' }}>
-                        {subj.practical30.toFixed(1)} / 30
-                      </td>
-                      <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '800', color: '#211d70' }}>
-                        {subj.obtained.toFixed(1)}
-                      </td>
-                      <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '700', color: '#13162f' }}>
-                        {subj.grade}
-                      </td>
-                      <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '700', color: '#111111' }}>
-                        {subj.gradePoint}
-                      </td>
-                      <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '700', color: '#211d70' }}>
-                        {subj.weightedPoints}
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70', fontSize: '13.5px', fontWeight: '800' }}>
+                        {practical.grade}
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr style={{ backgroundColor: '#f4f6fb', fontWeight: '700', borderTop: '2px solid #211d70' }}>
-                    <td colSpan={2} style={{ padding: '10px 12px', color: '#211d70', fontSize: '12px' }}>
-                      CUMULATIVE SEMESTER SUMMARY
-                    </td>
-                    <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70' }}>
-                      {scorecard.accumulatedUnits.toFixed(1)}
-                    </td>
-                    <td style={{ padding: '10px 8px', textAlign: 'center', color: '#13162f' }}>
-                      {scorecard.totalExam70Obtained.toFixed(1)} / 280
-                    </td>
-                    <td style={{ padding: '10px 8px', textAlign: 'center', color: '#13162f' }}>
-                      {scorecard.totalPractical30Obtained.toFixed(1)} / 120
-                    </td>
-                    <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70', fontSize: '13.5px' }}>
-                      {scorecard.totalMarksObtained.toFixed(1)} / {scorecard.totalMaxMarks}
-                    </td>
-                    <td style={{ padding: '10px 8px', textAlign: 'center', color: '#13162f' }}>
-                      A
-                    </td>
-                    <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70' }}>10</td>
-                    <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70' }}>
-                      {scorecard.totalGradePointsWeighted}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-
-            {/* Authentic BITS WILP Unit & GPA Summary Grid */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: '10px',
-                marginBottom: '16px',
-                textAlign: 'center'
-              }}
-            >
-              <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
-                  Total Marks
-                </span>
-                <strong style={{ fontSize: '15.5px', color: '#211d70', marginTop: '2px' }}>
-                  {scorecard.totalMarksObtained.toFixed(1)} / {scorecard.totalMaxMarks}
-                </strong>
-                <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
-                  Aggregate: {scorecard.overallPercentage.toFixed(2)}%
-                </span>
+                  </tfoot>
+                </table>
               </div>
-
-              <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
-                  Accumulated Units
-                </span>
-                <strong style={{ fontSize: '15.5px', color: '#13162f', marginTop: '2px' }}>
-                  {scorecard.accumulatedUnits} Units
-                </strong>
-                <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
-                  Units Used in CGPA: {scorecard.unitsForCgpa}
-                </span>
+            ) : (
+              /* OFFICIAL END-SEMESTER COURSE GRADE TABLE */
+              <div style={{ marginBottom: '20px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#211d70', color: '#ffffff' }}>
+                      <th style={{ padding: '9px 10px', width: '95px', textAlign: 'center' }}>Course No.</th>
+                      <th style={{ padding: '9px 10px' }}>Course Title</th>
+                      <th style={{ padding: '9px 8px', width: '48px', textAlign: 'center' }}>Units</th>
+                      <th style={{ padding: '9px 8px', width: '78px', textAlign: 'center' }}>Exam /70</th>
+                      <th style={{ padding: '9px 8px', width: '82px', textAlign: 'center' }}>Practical /30</th>
+                      <th style={{ padding: '9px 8px', width: '72px', textAlign: 'center' }}>Total /100</th>
+                      <th style={{ padding: '9px 8px', width: '50px', textAlign: 'center' }}>Grade</th>
+                      <th style={{ padding: '9px 8px', width: '42px', textAlign: 'center' }}>GP</th>
+                      <th style={{ padding: '9px 8px', width: '58px', textAlign: 'center' }}>U × GP</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {scorecard.subjectScores.map((subj, idx) => (
+                      <tr
+                        key={subj.code}
+                        style={{
+                          backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f7f7f7',
+                          borderBottom: '1px solid #e5e5e7'
+                        }}
+                      >
+                        <td style={{ padding: '9px 10px', textAlign: 'center', fontWeight: '700', color: '#211d70', fontSize: '11px' }}>
+                          {subj.code}
+                        </td>
+                        <td style={{ padding: '9px 10px' }}>
+                          <strong style={{ color: '#13162f' }}>{subj.name}</strong>
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', color: '#333333', fontWeight: '600' }}>
+                          {subj.units.toFixed(1)}
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '600', color: '#13162f' }}>
+                          {subj.exam70.toFixed(1)} / 70
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '600', color: '#13162f' }}>
+                          {subj.practical30.toFixed(1)} / 30
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '800', color: '#211d70' }}>
+                          {subj.obtained.toFixed(1)}
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '700', color: '#13162f' }}>
+                          {subj.grade}
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '700', color: '#111111' }}>
+                          {subj.gradePoint}
+                        </td>
+                        <td style={{ padding: '9px 8px', textAlign: 'center', fontWeight: '700', color: '#211d70' }}>
+                          {subj.weightedPoints}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr style={{ backgroundColor: '#f4f6fb', fontWeight: '700', borderTop: '2px solid #211d70' }}>
+                      <td colSpan={2} style={{ padding: '10px 12px', color: '#211d70', fontSize: '12px' }}>
+                        CUMULATIVE SEMESTER SUMMARY
+                      </td>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70' }}>
+                        {scorecard.accumulatedUnits.toFixed(1)}
+                      </td>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#13162f' }}>
+                        {scorecard.totalExam70Obtained.toFixed(1)} / 280
+                      </td>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#13162f' }}>
+                        {scorecard.totalPractical30Obtained.toFixed(1)} / 120
+                      </td>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70', fontSize: '13.5px' }}>
+                        {scorecard.totalMarksObtained.toFixed(1)} / {scorecard.totalMaxMarks}
+                      </td>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#13162f' }}>
+                        A
+                      </td>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70' }}>10</td>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', color: '#211d70' }}>
+                        {scorecard.totalGradePointsWeighted}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
               </div>
+            )}
 
-              <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #fcb900', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
-                  SGPA / CGPA
-                </span>
-                <strong style={{ fontSize: '15.5px', color: '#13162f', marginTop: '2px' }}>
-                  {scorecard.sgpa} / {scorecard.cgpa}
-                </strong>
-                <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
-                  Grade: A (Excellent)
-                </span>
-              </div>
+            {/* Authentic Summary Grid */}
+            {isPractical ? (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gap: '10px',
+                  marginBottom: '16px',
+                  textAlign: 'center'
+                }}
+              >
+                <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                    Practical Score
+                  </span>
+                  <strong style={{ fontSize: '15.5px', color: '#211d70', marginTop: '2px' }}>
+                    99.5 / 100
+                  </strong>
+                  <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
+                    99.50% Aggregate
+                  </span>
+                </div>
 
-              <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
-                  Report / Status
-                </span>
-                <strong style={{ fontSize: '15.5px', color: '#211d70', marginTop: '2px' }}>
-                  AC
-                </strong>
-                <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
-                  Allowed to Continue
-                </span>
+                <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #fcb900', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                    Practical Grade
+                  </span>
+                  <strong style={{ fontSize: '16.5px', color: '#211d70', marginTop: '2px' }}>
+                    {practical.grade}
+                  </strong>
+                  <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
+                    {practical.qualitativeStanding}
+                  </span>
+                </div>
+
+                <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                    Categories Evaluated
+                  </span>
+                  <strong style={{ fontSize: '15.5px', color: '#13162f', marginTop: '2px' }}>
+                    4 / 4 Cleared
+                  </strong>
+                  <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
+                    GP: 10 • Capstone Component
+                  </span>
+                </div>
+
+                <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                    Report / Status
+                  </span>
+                  <strong style={{ fontSize: '15.5px', color: '#211d70', marginTop: '2px' }}>
+                    AC
+                  </strong>
+                  <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
+                    Allowed to Continue
+                  </span>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gap: '10px',
+                  marginBottom: '16px',
+                  textAlign: 'center'
+                }}
+              >
+                <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                    Total Marks
+                  </span>
+                  <strong style={{ fontSize: '15.5px', color: '#211d70', marginTop: '2px' }}>
+                    {scorecard.totalMarksObtained.toFixed(1)} / {scorecard.totalMaxMarks}
+                  </strong>
+                  <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
+                    Aggregate: {scorecard.overallPercentage.toFixed(2)}%
+                  </span>
+                </div>
+
+                <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                    Accumulated Units
+                  </span>
+                  <strong style={{ fontSize: '15.5px', color: '#13162f', marginTop: '2px' }}>
+                    {scorecard.accumulatedUnits} Units
+                  </strong>
+                  <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
+                    Units Used in CGPA: {scorecard.unitsForCgpa}
+                  </span>
+                </div>
+
+                <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #fcb900', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                    SGPA / CGPA
+                  </span>
+                  <strong style={{ fontSize: '15.5px', color: '#13162f', marginTop: '2px' }}>
+                    {scorecard.sgpa} / {scorecard.cgpa}
+                  </strong>
+                  <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
+                    Grade: A (Excellent)
+                  </span>
+                </div>
+
+                <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '10px 8px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '9.5px', color: '#626262', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
+                    Report / Status
+                  </span>
+                  <strong style={{ fontSize: '15.5px', color: '#211d70', marginTop: '2px' }}>
+                    AC
+                  </strong>
+                  <span style={{ fontSize: '10px', color: '#626262', display: 'block', marginTop: '2px' }}>
+                    Allowed to Continue
+                  </span>
+                </div>
+              </div>
+            )}
 
             {/* Authentic BITS Grade Point Legend & Symbols */}
             <div style={{ marginBottom: '18px', padding: '9px 12px', backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderRadius: '4px', fontSize: '9.8px', color: '#333333', lineHeight: '1.55' }}>
@@ -607,7 +838,7 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
                   <strong>Campus:</strong> BITS Pilani, Hyderabad Campus
                 </div>
                 <div style={{ color: '#626262', fontSize: '9.5px', marginTop: '6px' }}>
-                  Document ID: BITS-HYD-GR-{scorecard.rollNumber}
+                  Document ID: BITS-HYD-{isPractical ? 'PRJ' : 'GR'}-{activeRoll}
                 </div>
               </div>
 
@@ -640,7 +871,7 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
               </div>
             </div>
 
-            {/* Bottom Fine Authenticity Footnote (Zero QR prompt) */}
+            {/* Bottom Fine Authenticity Footnote */}
             <div
               style={{
                 marginTop: '14px',
@@ -652,7 +883,9 @@ export default function OfficialGradeCardModal({ isOpen, onClose, nowMs }) {
                 lineHeight: '1.45'
               }}
             >
-              This is an official electronic grade statement issued under the authority of the Division of Evaluation and Examinations, BITS Pilani (WILP). Any alteration or unauthorized reproduction renders this document invalid.
+              {isPractical
+                ? 'This is an official semester practical project grade statement issued under the authority of the Division of Evaluation and Examinations, BITS Pilani (WILP). Any alteration or unauthorized reproduction renders this document invalid.'
+                : 'This is an official electronic grade statement issued under the authority of the Division of Evaluation and Examinations, BITS Pilani (WILP). Any alteration or unauthorized reproduction renders this document invalid.'}
             </div>
           </div>
         </div>

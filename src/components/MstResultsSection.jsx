@@ -13,10 +13,12 @@ import {
   FaFilter,
   FaUsers,
   FaLock,
-  FaClock
+  FaClock,
+  FaProjectDiagram
 } from 'react-icons/fa';
 import {
   rohanSem1FinalScorecard,
+  rohanSem1PracticalProjectGrade,
   cohortSem1FinalRankings,
   sem1FinalCohortStats,
   bitsOfficialGradeScale,
@@ -33,9 +35,24 @@ import {
 
 export default function MstResultsSection({ initialSubTab = 'grade_statement', nowMs: externalNowMs }) {
   const [activeSubTab, setActiveSubTab] = useState(
-    initialSubTab === 'class_ranking' ? 'class_ranking' : 'grade_statement'
-  ); // 'grade_statement' | 'class_ranking'
+    initialSubTab === 'class_ranking'
+      ? 'class_ranking'
+      : initialSubTab === 'practical_project'
+      ? 'practical_project'
+      : 'grade_statement'
+  ); // 'grade_statement' | 'practical_project' | 'class_ranking'
   const [isGradeCardModalOpen, setIsGradeCardModalOpen] = useState(false);
+  const [modalInitialType, setModalInitialType] = useState('sem1_final');
+
+  useEffect(() => {
+    if (
+      initialSubTab === 'class_ranking' ||
+      initialSubTab === 'practical_project' ||
+      initialSubTab === 'grade_statement'
+    ) {
+      setActiveSubTab(initialSubTab);
+    }
+  }, [initialSubTab]);
   const [copiedLink, setCopiedLink] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterGrade, setFilterGrade] = useState('ALL');
@@ -54,6 +71,7 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
   const remainingMs = getRemainingToResultMs(effectiveNowMs);
 
   const scorecard = rohanSem1FinalScorecard;
+  const practical = rohanSem1PracticalProjectGrade;
 
   const filteredRankings = useMemo(() => {
     return cohortSem1FinalRankings
@@ -187,7 +205,7 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
           </div>
           <p style={{ fontSize: '13.5px', color: '#333333', lineHeight: '1.65', margin: '0 0 18px' }}>
             Dear <strong>{studentName}</strong> (ID No.: <strong style={{ color: '#211d70' }}>{studentRoll}</strong>), as notified under Circular{' '}
-            <strong>BITS/COE/RESULTS/2026-27/311</strong>, First Semester 2026–27 End Semester Grade Statements, SGPA/CGPA calculations, Official PDF Grade Cards, and the 45-Student Whole Class Merit Ranking are sealed by the Division of Evaluation &amp; Examinations and will appear here automatically at{' '}
+            <strong>BITS/COE/RESULTS/2026-27/311</strong>, First Semester 2026–27 End Semester Grade Statements, Semester Practical Project Grades, Official PDF Grade Cards, and the 45-Student Whole Class Merit Ranking are sealed by the Division of Evaluation &amp; Examinations and will appear here automatically at{' '}
             <strong style={{ color: '#211d70' }}>11:00:00 AM IST (30 December 2026)</strong>.
           </p>
 
@@ -275,6 +293,8 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
             <h1 style={{ fontSize: '23px', fontWeight: '700', margin: '4px 0 6px', color: '#ffffff' }}>
               {activeSubTab === 'grade_statement'
                 ? 'First Semester Official Grade Statement (2026–27)'
+                : activeSubTab === 'practical_project'
+                ? 'Semester Practical Project Grade (BITS F113-PR)'
                 : `Whole Class Result & Merit List (${sem1FinalCohortStats.totalStudents} Students)`}
             </h1>
             <p style={{ fontSize: '13.5px', color: '#d8dbe4', margin: 0, maxWidth: '760px', lineHeight: '1.55' }}>
@@ -286,7 +306,10 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button
-              onClick={() => setIsGradeCardModalOpen(true)}
+              onClick={() => {
+                setModalInitialType(activeSubTab === 'practical_project' ? 'practical_project' : 'sem1_final');
+                setIsGradeCardModalOpen(true);
+              }}
               style={{
                 backgroundColor: '#ed1c24',
                 color: '#ffffff',
@@ -301,7 +324,10 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
                 gap: '8px'
               }}
             >
-              <FaDownload /> Official Grade Sheet (PDF)
+              <FaDownload />{' '}
+              {activeSubTab === 'practical_project'
+                ? 'Practical Project Grade (PDF)'
+                : 'Official Grade Sheet (PDF)'}
             </button>
             <button
               onClick={handlePrint}
@@ -361,34 +387,66 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
           </div>
 
           <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(252, 185, 0, 0.45)', padding: '12px 15px', borderRadius: '6px' }}>
-            <span style={{ fontSize: '10.5px', color: '#fcb900', textTransform: 'uppercase', fontWeight: '700' }}>Exam + Practical Split</span>
+            <span style={{ fontSize: '10.5px', color: '#fcb900', textTransform: 'uppercase', fontWeight: '700' }}>
+              {activeSubTab === 'practical_project' ? 'Practical Component' : 'Exam + Practical Split'}
+            </span>
             <div style={{ fontSize: '16.5px', fontWeight: '700', color: '#ffffff', marginTop: '2px' }}>
-              {scorecard.totalExam70Obtained.toFixed(1)}/280 + {scorecard.totalPractical30Obtained.toFixed(1)}/120
+              {activeSubTab === 'practical_project'
+                ? '4 / 4 Categories Evaluated'
+                : `${scorecard.totalExam70Obtained.toFixed(1)}/280 + ${scorecard.totalPractical30Obtained.toFixed(1)}/120`}
             </div>
-            <span style={{ fontSize: '11px', color: '#d8dbe4' }}>70M Comprehensive + 30M Practical</span>
-          </div>
-
-          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)', padding: '12px 15px', borderRadius: '6px' }}>
-            <span style={{ fontSize: '10.5px', color: '#d8dbe4', textTransform: 'uppercase', fontWeight: '600' }}>Semester Aggregate</span>
-            <div style={{ fontSize: '19px', fontWeight: '800', color: '#fcb900', marginTop: '2px' }}>
-              {scorecard.totalMarksObtained.toFixed(1)} <span style={{ fontSize: '12.5px', color: '#d8dbe4' }}>/ {scorecard.totalMaxMarks}</span>
-            </div>
-            <span style={{ fontSize: '11px', color: '#d8dbe4' }}>Percentage: {scorecard.overallPercentage.toFixed(2)}%</span>
+            <span style={{ fontSize: '11px', color: '#d8dbe4' }}>
+              {activeSubTab === 'practical_project'
+                ? `${practical.courseCode} • Capstone & Viva`
+                : '70M Comprehensive + 30M Practical'}
+            </span>
           </div>
 
           <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)', padding: '12px 15px', borderRadius: '6px' }}>
             <span style={{ fontSize: '10.5px', color: '#d8dbe4', textTransform: 'uppercase', fontWeight: '600' }}>
-              {activeSubTab === 'class_ranking' ? 'Cohort Rank' : 'SGPA / CGPA & Report'}
+              {activeSubTab === 'practical_project' ? 'Practical Project Score' : 'Semester Aggregate'}
+            </span>
+            <div style={{ fontSize: '19px', fontWeight: '800', color: '#fcb900', marginTop: '2px' }}>
+              {activeSubTab === 'practical_project' ? (
+                <>
+                  {practical.totalMarksObtained.toFixed(1)}{' '}
+                  <span style={{ fontSize: '12.5px', color: '#d8dbe4' }}>/ {practical.totalMaxMarks}</span>
+                </>
+              ) : (
+                <>
+                  {scorecard.totalMarksObtained.toFixed(1)}{' '}
+                  <span style={{ fontSize: '12.5px', color: '#d8dbe4' }}>/ {scorecard.totalMaxMarks}</span>
+                </>
+              )}
+            </div>
+            <span style={{ fontSize: '11px', color: '#d8dbe4' }}>
+              Percentage: {activeSubTab === 'practical_project' ? practical.overallPercentage.toFixed(1) : scorecard.overallPercentage.toFixed(2)}%
+            </span>
+          </div>
+
+          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)', padding: '12px 15px', borderRadius: '6px' }}>
+            <span style={{ fontSize: '10.5px', color: '#d8dbe4', textTransform: 'uppercase', fontWeight: '600' }}>
+              {activeSubTab === 'class_ranking'
+                ? 'Cohort Rank'
+                : activeSubTab === 'practical_project'
+                ? 'Practical Grade Awarded'
+                : 'SGPA / CGPA & Report'}
             </span>
             <div style={{ fontSize: '19px', fontWeight: '800', color: '#ffffff', marginTop: '2px' }}>
               {activeSubTab === 'class_ranking' ? (
                 <>Rank #1 <span style={{ fontSize: '12.5px', color: '#d8dbe4' }}>of {sem1FinalCohortStats.totalStudents}</span></>
+              ) : activeSubTab === 'practical_project' ? (
+                <>Grade {practical.grade}</>
               ) : (
                 <>{scorecard.sgpa} <span style={{ fontSize: '12.5px', color: '#d8dbe4' }}>/ 10.00</span></>
               )}
             </div>
             <span style={{ fontSize: '11px', color: '#d8dbe4' }}>
-              {activeSubTab === 'class_ranking' ? 'Highest in Batch (99.00% • SGPA 10.00)' : 'Report: AC — Allowed to Continue'}
+              {activeSubTab === 'class_ranking'
+                ? 'Highest in Batch (99.00% • SGPA 10.00)'
+                : activeSubTab === 'practical_project'
+                ? `${practical.qualitativeStanding} • Status: AC`
+                : 'Report: AC — Allowed to Continue'}
             </span>
           </div>
         </div>
@@ -411,6 +469,12 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
             icon: <FaGraduationCap />,
             label: 'End Semester Grade Statement',
             badge: '396.0 / 400 • SGPA 10.00'
+          },
+          {
+            key: 'practical_project',
+            icon: <FaProjectDiagram />,
+            label: 'Practical Project Grade',
+            badge: '99.5 / 100 • Grade A++'
           },
           {
             key: 'class_ranking',
@@ -718,8 +782,245 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
             </div>
           </div>
         </div>
+      ) : activeSubTab === 'practical_project' ? (
+        /* 3B. SEMESTER PRACTICAL PROJECT GRADE SCORECARD (SEPARATE FROM 400M GRADE SHEET • 99.5/100 • GRADE A++) */
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            borderRadius: '6px',
+            boxShadow: 'var(--shadow-sm)',
+            border: '1px solid #e5e5e7',
+            borderTop: '4px solid #211d70',
+            padding: '28px'
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              borderBottom: '2px solid #211d70',
+              paddingBottom: '18px',
+              marginBottom: '22px',
+              flexWrap: 'wrap',
+              gap: '15px'
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#211d70', fontWeight: '700', fontSize: '17.5px' }}>
+                <FaUniversity /> BIRLA INSTITUTE OF TECHNOLOGY &amp; SCIENCE, PILANI
+              </div>
+              <div style={{ fontSize: '13px', color: '#333333', fontWeight: '600', marginTop: '2px' }}>
+                Semester Practical Project Grade Statement • {practical.courseCode}
+              </div>
+              <div style={{ fontSize: '12px', color: '#626262', marginTop: '2px' }}>
+                Submitted: {practical.submissionDate} • Declared: {practical.declarationDate} ({practical.declarationTime})
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <button
+                onClick={() => {
+                  setModalInitialType('practical_project');
+                  setIsGradeCardModalOpen(true);
+                }}
+                style={{
+                  backgroundColor: '#ed1c24',
+                  color: '#ffffff',
+                  border: 'none',
+                  padding: '10px 18px',
+                  borderRadius: '4px',
+                  fontWeight: '700',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                <FaDownload /> Download Practical Project Grade (PDF)
+              </button>
+            </div>
+          </div>
+
+          {/* Submitted Capstone Project Header Strip */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+              gap: '14px',
+              backgroundColor: '#f7f7f7',
+              padding: '16px 18px',
+              borderRadius: '4px',
+              border: '1px solid #e5e5e7',
+              marginBottom: '22px',
+              fontSize: '13px'
+            }}
+          >
+            <div style={{ gridColumn: '1 / -1', borderBottom: '1px solid #e5e5e7', paddingBottom: '10px' }}>
+              <span style={{ color: '#626262', display: 'block', fontSize: '10.5px', fontWeight: '600', textTransform: 'uppercase' }}>
+                Submitted Capstone Project Title ({practical.courseCode})
+              </span>
+              <strong style={{ color: '#211d70', fontSize: '14.5px' }}>{practical.projectTitle}</strong>
+            </div>
+            <div>
+              <span style={{ color: '#626262', display: 'block', fontSize: '10.5px', fontWeight: '600', textTransform: 'uppercase' }}>Student &amp; ID No.</span>
+              <strong style={{ color: '#13162f' }}>{practical.studentName} ({practical.rollNumber})</strong>
+            </div>
+            <div>
+              <span style={{ color: '#626262', display: 'block', fontSize: '10.5px', fontWeight: '600', textTransform: 'uppercase' }}>Evaluation Board</span>
+              <strong style={{ color: '#13162f' }}>{practical.evaluators}</strong>
+            </div>
+            <div>
+              <span style={{ color: '#626262', display: 'block', fontSize: '10.5px', fontWeight: '600', textTransform: 'uppercase' }}>Verified Repository</span>
+              <strong style={{ color: '#211d70' }}>{practical.repositoryLink}</strong>
+            </div>
+            <div>
+              <span style={{ color: '#626262', display: 'block', fontSize: '10.5px', fontWeight: '600', textTransform: 'uppercase' }}>Statement Ref No.</span>
+              <strong style={{ color: '#13162f' }}>{practical.statementRefNo}</strong>
+            </div>
+          </div>
+
+          {/* 4-Category Practical Evaluation Table */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+            <h3 style={{ fontSize: '16.5px', color: '#211d70', fontWeight: '700', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <FaProjectDiagram /> 4-Category Practical Capstone Assessment Breakdown (Out of 100)
+            </h3>
+            <span style={{ backgroundColor: '#211d70', color: '#fcb900', padding: '4px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: '800' }}>
+              Awarded Grade: {practical.grade} • 99.5 / 100
+            </span>
+          </div>
+
+          <div style={{ overflowX: 'auto', border: '1px solid #e5e5e7', borderRadius: '4px', marginBottom: '18px' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '12.5px', minWidth: '720px' }}>
+              <thead>
+                <tr style={{ backgroundColor: '#211d70', color: '#ffffff' }}>
+                  <th style={{ padding: '11px 12px' }}>Evaluation Category</th>
+                  <th style={{ padding: '11px 10px', textAlign: 'center', width: '95px' }}>Max Marks</th>
+                  <th style={{ padding: '11px 10px', textAlign: 'center', width: '105px' }}>Marks Awarded</th>
+                  <th style={{ padding: '11px 10px', textAlign: 'center', width: '80px' }}>%</th>
+                  <th style={{ padding: '11px 10px', textAlign: 'center', width: '80px' }}>Grade</th>
+                  <th style={{ padding: '11px 12px' }}>Examiner Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {practical.categories.map((cat, idx) => (
+                  <tr key={cat.id} style={{ backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f7f7f7', borderBottom: '1px solid #e5e5e7' }}>
+                    <td style={{ padding: '11px 12px' }}>
+                      <strong style={{ color: '#13162f', display: 'block' }}>{cat.category}</strong>
+                      <span style={{ fontSize: '11px', color: '#626262' }}>{cat.description}</span>
+                    </td>
+                    <td style={{ padding: '11px 10px', textAlign: 'center', fontWeight: '600', color: '#333333' }}>{cat.maxMarks.toFixed(1)}</td>
+                    <td style={{ padding: '11px 10px', textAlign: 'center', fontWeight: '800', color: '#211d70', fontSize: '13.5px' }}>
+                      {cat.obtainedMarks.toFixed(1)}
+                    </td>
+                    <td style={{ padding: '11px 10px', textAlign: 'center', fontWeight: '600', color: '#13162f' }}>
+                      {((cat.obtainedMarks / cat.maxMarks) * 100).toFixed(1)}%
+                    </td>
+                    <td style={{ padding: '11px 10px', textAlign: 'center', fontWeight: '800', color: '#211d70' }}>{cat.grade}</td>
+                    <td style={{ padding: '11px 12px', fontSize: '11.5px', color: '#333333' }}>{cat.remarks}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr style={{ backgroundColor: '#f4f6fb', borderTop: '2px solid #211d70', fontWeight: '700' }}>
+                  <td style={{ padding: '12px', color: '#211d70' }}>
+                    CUMULATIVE PRACTICAL PROJECT TOTAL (4 EVALUATION CATEGORIES)
+                  </td>
+                  <td style={{ padding: '12px 10px', textAlign: 'center', color: '#13162f' }}>{practical.totalMaxMarks.toFixed(1)}</td>
+                  <td style={{ padding: '12px 10px', textAlign: 'center', color: '#211d70', fontSize: '14.5px', fontWeight: '800' }}>
+                    {practical.totalMarksObtained.toFixed(1)}
+                  </td>
+                  <td style={{ padding: '12px 10px', textAlign: 'center', color: '#13162f' }}>{practical.overallPercentage.toFixed(1)}%</td>
+                  <td style={{ padding: '12px 10px', textAlign: 'center', color: '#211d70', fontSize: '14px', fontWeight: '800' }}>
+                    {practical.grade}
+                  </td>
+                  <td style={{ padding: '12px', color: '#211d70', fontSize: '12px' }}>{practical.qualitativeStanding}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          {/* 4 Summary Tiles */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '12px', marginBottom: '18px', textAlign: 'center' }}>
+            <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <div style={{ fontSize: '10.5px', fontWeight: '700', color: '#626262', textTransform: 'uppercase' }}>Total Practical Marks</div>
+              <div style={{ fontSize: '19px', fontWeight: '800', color: '#211d70', marginTop: '3px' }}>99.5 / 100</div>
+              <div style={{ fontSize: '11.5px', color: '#333333', marginTop: '2px' }}>Aggregate: 99.50%</div>
+            </div>
+
+            <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #fcb900', borderRadius: '4px', padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <div style={{ fontSize: '10.5px', fontWeight: '700', color: '#626262', textTransform: 'uppercase' }}>Practical Grade</div>
+              <div style={{ fontSize: '19px', fontWeight: '800', color: '#211d70', marginTop: '3px' }}>{practical.grade}</div>
+              <div style={{ fontSize: '11.5px', color: '#333333', marginTop: '2px' }}>{practical.qualitativeStanding}</div>
+            </div>
+
+            <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <div style={{ fontSize: '10.5px', fontWeight: '700', color: '#626262', textTransform: 'uppercase' }}>Assessment Rubrics</div>
+              <div style={{ fontSize: '19px', fontWeight: '800', color: '#13162f', marginTop: '3px' }}>4 Categories</div>
+              <div style={{ fontSize: '11.5px', color: '#333333', marginTop: '2px' }}>All Criteria Cleared</div>
+            </div>
+
+            <div style={{ backgroundColor: '#f7f7f7', border: '1px solid #e5e5e7', borderTop: '3px solid #211d70', borderRadius: '4px', padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <div style={{ fontSize: '10.5px', fontWeight: '700', color: '#626262', textTransform: 'uppercase' }}>Report / Status</div>
+              <div style={{ fontSize: '19px', fontWeight: '800', color: '#211d70', marginTop: '3px' }}>AC</div>
+              <div style={{ fontSize: '11.5px', color: '#333333', marginTop: '2px' }}>Allowed to Continue</div>
+            </div>
+          </div>
+
+          {/* Certification Footer */}
+          <div
+            style={{
+              marginTop: '22px',
+              borderTop: '2px solid #e5e5e7',
+              paddingTop: '18px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '15px',
+              fontSize: '12.5px',
+              color: '#333333'
+            }}
+          >
+            <div>
+              <strong style={{ color: '#13162f' }}>Declared by:</strong> Dr. M. S. Radhakrishnan, Controller of Examinations
+              <div style={{ fontSize: '11.5px', color: '#626262' }}>BITS Pilani, Hyderabad Campus • Division of Evaluation &amp; Examinations</div>
+              <div style={{ fontSize: '11px', color: '#211d70', fontWeight: '700', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <FaCheckCircle /> Semester Practical Grade: {practical.grade} (99.5 / 100) • AC
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <img
+                src={bitsOfficialStampBase64}
+                alt="BITS Pilani Official Seal"
+                style={{
+                  width: '74px',
+                  height: '74px',
+                  objectFit: 'contain',
+                  transform: 'rotate(-3deg)'
+                }}
+              />
+              <div style={{ textAlign: 'center', minWidth: '160px' }}>
+                <div style={{ fontFamily: "'Brush Script MT', cursive, sans-serif", fontSize: '21px', color: '#211d70', lineHeight: '1' }}>
+                  M. S. Radhakrishnan
+                </div>
+                <div style={{ borderTop: '1px solid #333333', marginTop: '4px', paddingTop: '4px', fontWeight: '700', color: '#13162f', fontSize: '12px' }}>
+                  Dr. M. S. Radhakrishnan
+                </div>
+                <div style={{ fontSize: '10px', color: '#626262' }}>
+                  Controller of Examinations
+                </div>
+                <div style={{ fontSize: '9px', color: '#626262' }}>
+                  BITS Pilani (WILP Division)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       ) : (
-        /* 3B. WHOLE CLASS RESULT & COHORT RANKING VIEW (ALL 45 STUDENTS — SEM 1 END-SEMESTER ONLY) */
+        /* 3C. WHOLE CLASS RESULT & COHORT RANKING VIEW (ALL 45 STUDENTS — SEM 1 END-SEMESTER ONLY) */
         <div
           style={{
             backgroundColor: '#ffffff',
@@ -907,6 +1208,7 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
         isOpen={isGradeCardModalOpen}
         onClose={() => setIsGradeCardModalOpen(false)}
         nowMs={effectiveNowMs}
+        initialResultType={modalInitialType}
       />
     </div>
   );

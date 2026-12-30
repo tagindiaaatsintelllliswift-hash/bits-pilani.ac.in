@@ -858,3 +858,78 @@ export const sem1FinalCohortStats = {
   aMinusCount: cohortSem1FinalRankings.filter((r) => r.grade === 'A-').length,
   bGradeCount: cohortSem1FinalRankings.filter((r) => r.grade === 'B' || r.grade === 'B-').length
 };
+
+/**
+ * First Semester Practical Capstone Project Grade Statement (Separate Scorecard)
+ * Course: BITS F113-PR — Enterprise Predictive Maintenance & Industrial Asset Prognostics
+ * Total: 99.5 / 100.0 • Grade: A++ • 4 Evaluation Categories (25 + 25 + 24.5 + 25)
+ * Releases strictly at 30 Dec 2026, 11:00 AM IST alongside End-Semester Result.
+ */
+export const rohanSem1PracticalProjectGrade = {
+  studentName: 'Rohan Kumar Chaudhry',
+  rollNumber: '2026ML005831',
+  program: 'M.Tech. Artificial Intelligence & Machine Learning (WILP)',
+  department: 'Department of Computer Science & Information Systems (CSIS)',
+  campus: 'BITS Pilani, Hyderabad Campus (WILP Division)',
+  semester: 'First Semester 2026–27 (Aug – Dec 2026)',
+  courseCode: 'BITS F113-PR',
+  courseTitle: 'Semester Practical Project — Advanced Machine Learning Capstone',
+  projectTitle:
+    'Enterprise Predictive Maintenance & Industrial Asset Prognostics using Physics-Informed Neural Networks (PINNs) and Temporal Graph Transformers',
+  repositoryLink: 'github.com/rohan-chaudhry/lnt-pinn-turbomachinery-phm',
+  submissionDate: '14 December 2026',
+  declarationDate: '30 December 2026',
+  declarationTime: '11:00 AM IST',
+  statementRefNo: 'BITS/COE/WILP/HYD/2026-27/PRJ-005831',
+  evaluators: 'Dr. K. Patel & Prof. S. Das (CSIS Practical Examination Board)',
+  totalMarksObtained: 99.5,
+  totalMaxMarks: 100.0,
+  overallPercentage: 99.5,
+  grade: 'A++',
+  qualitativeStanding: 'Exemplary Distinction',
+  gradePoint: 10,
+  reportStatus: 'AC — Allowed to Continue',
+  signedBy: 'Dr. M. S. Radhakrishnan, Controller of Examinations, BITS Pilani',
+  categories: [
+    {
+      id: 'cat-1',
+      category: '1. Problem Formulation, Mathematical Rigor & PINN Architecture',
+      description:
+        'Navier-Cauchy elastodynamic PDE loss coupling, dual Lagrangian monotonicity constraints & GATv2 spatio-temporal Transformer modeling.',
+      maxMarks: 25.0,
+      obtainedMarks: 25.0,
+      grade: 'A++',
+      remarks: 'Flawless PDE-constrained optimization and novel neural architecture.'
+    },
+    {
+      id: 'cat-2',
+      category: '2. Live Implementation, Code Quality & Edge Deployment',
+      description:
+        'End-to-end reproducible PyTorch pipeline, repository verification, ONNX FP16 quantization (12.4ms latency) & Dockerized inference microservice.',
+      maxMarks: 25.0,
+      obtainedMarks: 25.0,
+      grade: 'A++',
+      remarks: 'Production-grade repository and verified sub-15ms edge inference.'
+    },
+    {
+      id: 'cat-3',
+      category: '3. Technical Project Report & Experimental Ablation Study',
+      description:
+        'Structured IEEE-format project documentation, 5-fold CV benchmarking against LSTM/GBDT/Transformer baselines (99.2% Acc, 0.994 AUC).',
+      maxMarks: 25.0,
+      obtainedMarks: 24.5,
+      grade: 'A++',
+      remarks: 'Exhaustive benchmarking and ablation tables; 0.5 deducted on appendix formatting.'
+    },
+    {
+      id: 'cat-4',
+      category: '4. Oral Viva-Voce Defense & Presentation Walkthrough',
+      description:
+        'Technical presentation clarity, real-time Q&A defense on generalization bounds, sensor noise robustness, and deployment scalability.',
+      maxMarks: 25.0,
+      obtainedMarks: 25.0,
+      grade: 'A++',
+      remarks: 'Commanding conceptual clarity and instant analytical derivations in viva.'
+    }
+  ]
+};
