@@ -14,7 +14,8 @@ import {
   FaUsers,
   FaLock,
   FaClock,
-  FaProjectDiagram
+  FaProjectDiagram,
+  FaBookOpen
 } from 'react-icons/fa';
 import {
   rohanSem1FinalScorecard,
@@ -25,6 +26,7 @@ import {
   bitsOfficialStatusSymbols
 } from '../data/semester2CurriculumData';
 import OfficialGradeCardModal from './OfficialGradeCardModal';
+import SolvedExamPapersSection from './SolvedExamPapersSection';
 import { bitsOfficialStampBase64 } from '../data/bitsStampBase64';
 import {
   isSem1ResultPublished,
@@ -39,8 +41,10 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
       ? 'class_ranking'
       : initialSubTab === 'practical_project'
       ? 'practical_project'
+      : initialSubTab === 'solved_papers'
+      ? 'solved_papers'
       : 'grade_statement'
-  ); // 'grade_statement' | 'practical_project' | 'class_ranking'
+  ); // 'grade_statement' | 'practical_project' | 'solved_papers' | 'class_ranking'
   const [isGradeCardModalOpen, setIsGradeCardModalOpen] = useState(false);
   const [modalInitialType, setModalInitialType] = useState('sem1_final');
 
@@ -48,6 +52,7 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
     if (
       initialSubTab === 'class_ranking' ||
       initialSubTab === 'practical_project' ||
+      initialSubTab === 'solved_papers' ||
       initialSubTab === 'grade_statement'
     ) {
       setActiveSubTab(initialSubTab);
@@ -277,6 +282,10 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
                     <>
                       <FaProjectDiagram /> Semester Practical Project Grade
                     </>
+                  ) : activeSubTab === 'solved_papers' ? (
+                    <>
+                      <FaBookOpen /> Evaluated Answer Scripts
+                    </>
                   ) : activeSubTab === 'class_ranking' ? (
                     <>
                       <FaTrophy /> Whole Class Merit List
@@ -300,6 +309,8 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
                 >
                   {activeSubTab === 'practical_project'
                     ? `${practical.courseCode} • 4 Categories Evaluated`
+                    : activeSubTab === 'solved_papers'
+                    ? '4 Exam Papers • 60 Solved Questions'
                     : `${scorecard.accumulatedUnits} Units Cleared • Status: AC`}
                 </span>
             </div>
@@ -309,6 +320,8 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
                 ? 'First Semester Official Grade Statement (2026–27)'
                 : activeSubTab === 'practical_project'
                 ? 'Semester Practical Project Grade (BITS F113-PR)'
+                : activeSubTab === 'solved_papers'
+                ? 'Solved Question Papers, Submitted Solutions & Answer Key'
                 : `Whole Class Result & Merit List (${sem1FinalCohortStats.totalStudents} Students)`}
             </h1>
             <p style={{ fontSize: '13.5px', color: '#d8dbe4', margin: 0, maxWidth: '760px', lineHeight: '1.55' }}>
@@ -489,6 +502,12 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
             icon: <FaProjectDiagram />,
             label: 'Practical Project Grade',
             badge: '99.5 / 100 • Grade A++'
+          },
+          {
+            key: 'solved_papers',
+            icon: <FaBookOpen />,
+            label: 'Solved Papers & Answer Scripts',
+            badge: '276.5 / 280 • All 4 Papers'
           },
           {
             key: 'class_ranking',
@@ -1067,8 +1086,11 @@ export default function MstResultsSection({ initialSubTab = 'grade_statement', n
             </div>
           </div>
         </div>
+      ) : activeSubTab === 'solved_papers' ? (
+        /* 3C. ALL 4 EVALUATED QUESTION PAPERS, SUBMITTED SOLUTIONS & OFFICIAL ANSWER KEYS */
+        <SolvedExamPapersSection />
       ) : (
-        /* 3C. WHOLE CLASS RESULT & COHORT RANKING VIEW (ALL 45 STUDENTS — SEM 1 END-SEMESTER ONLY) */
+        /* 3D. WHOLE CLASS RESULT & COHORT RANKING VIEW (ALL 45 STUDENTS — SEM 1 END-SEMESTER ONLY) */
         <div
           style={{
             backgroundColor: '#ffffff',
